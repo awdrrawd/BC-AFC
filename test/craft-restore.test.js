@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { reportError } from '../src/util/report.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -7,7 +8,7 @@ import { r132CompleteCraft } from '../src/compat/r132-craft.js';
 
 function runtime() {
     const c = vm.createContext({
-        r132CompleteCraft, isProtectionPaused: () => false, isRemovedLock: () => false, recordProtectionConflict: () => true,
+        reportError, r132CompleteCraft, isProtectionPaused: () => false, isRemovedLock: () => false, recordProtectionConflict: () => true,
         CommonIsObject: v => v !== null && typeof v === 'object' && !Array.isArray(v),
         CommonEntries: Object.entries, CommonKeys: Object.keys,
         CommonHas: (map, key) => map.has(key),

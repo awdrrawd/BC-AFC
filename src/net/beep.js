@@ -6,6 +6,7 @@
 //    對關鍵訊息加上「重送到 ACK 為止 + 接收端冪等去重」。
 // ════════════════════════════════════════
 
+import { reportError } from '../util/report.js';
 import { RELIABLE_BEEPS, AFC_AB_TYPE } from '../core/config.js';
 import { _pendingAcks, bumpMidSeq } from '../core/state.js';
 
@@ -24,7 +25,7 @@ export function _sendHidden(target, msgType, extra = {}) {
             Target:  target,   // 頂層 Target：伺服器只投遞給對象，不廣播給全房（BC 自身的 1 對 1 Hidden 訊息同此作法）
             Dictionary: [{ Tag: "AFC::Beep", MsgType: msgType, TargetMember: target, ...extra }],
         });
-    } catch {}
+    } catch (error) { reportError(`beep: send ${msgType}`, error, 'error'); }
 }
 
 export function sendBeep(target, msgType, extra = {}) {
@@ -60,5 +61,5 @@ export function sendAccountBeep(target, msg, includeRoom = false) {
             IsSecret:     !includeRoom,
         });
         return true;
-    } catch { return false; }
+    } catch (error) { reportError('beep: AccountBeep', error, 'error'); return false; }
 }

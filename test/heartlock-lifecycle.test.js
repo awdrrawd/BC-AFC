@@ -2,6 +2,7 @@ import { createLockDraft, getLockDraft } from '../src/features/heartlock/craftin
 import { URL } from 'node:url';
 import console from 'node:console';
 import test from 'node:test';
+import { reportError } from '../src/util/report.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -10,7 +11,7 @@ function runtime() {
     let now = 1000;
     const hooks = {};
     const c = vm.createContext({
-        getLockDraft, repairHeartLockDuplicates() {},
+        reportError, getLockDraft, repairHeartLockDuplicates() {},
         Date: class extends Date { static now() { return now; } },
         GRAB_WINDOW_MS: 14000, GRAB_COOLDOWN_MS: 120000, MAX_TEXT: 500,
         HEARTLOCK_NAME: 'HeartLock', HSLOCK_NAME: 'HighSecurityPadlock', EXT_KEY: 'AFC_HeartLock',

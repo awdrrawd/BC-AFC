@@ -1,3 +1,4 @@
+import { reportError } from '../../util/report.js';
 import { isProtectionPaused, recordProtectionConflict } from './protection.js';
 import { isMemberAllowedByMe } from './permissions.js';
 // ════════════════════════════════════════
@@ -55,7 +56,7 @@ export function removeLock(groupName, { removeRestraint = false } = {}) {
         _unlockSelfItem(groupName, removeRestraint);
         if (item?.Property?.LockedBy) return false;
         deleteConfig(groupName, cfg?.lockId);
-        try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch {}
+        try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); }
     } finally { state.operations.unlocking = false; }
     return true;
 }
@@ -74,7 +75,7 @@ export function clearAllLocks({ removeRestraints = false } = {}) {
             const unlocked = _unlockSelfItem(gn, removeRestraints);
             if (!item?.Property?.LockedBy) { deleteConfig(gn); if (unlocked) count++; }
         }
-        try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch {}
+        try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); }
     } finally { state.operations.unlocking = false; }
     log(`clearAllLocks: cleared ${count} lock(s)`);
     return count;
@@ -118,9 +119,9 @@ export function convertToHeartLock(character, item, groupName, settings = {}) {
     } else {
         try {
             ServerSend('ChatRoomChat', { Type: 'Hidden', Content: 'HeartLockApply', Target: character.MemberNumber, Dictionary: [{ Tag: 'HeartLockApply', Target: character.MemberNumber, Group: groupName, Owner: Player.MemberNumber, OwnerName: Player.Nickname || Player.Name, LockedAt: now, AssetName: assetName, LockId: lockId, Snapshot: snapshotItem(item, groupName), Settings: settings }] });
-        } catch {}
+        } catch (error) { reportError('lock: send HeartLockApply', error, 'error'); }
     }
-    try { if (typeof ChatRoomCharacterItemUpdate === 'function' && groupName) ChatRoomCharacterItemUpdate(character, groupName); } catch {}
+    try { if (typeof ChatRoomCharacterItemUpdate === 'function' && groupName) ChatRoomCharacterItemUpdate(character, groupName); } catch (error) { reportError('lock: item update', error); }
 }
 
 export function reapplyFromAppearance() {
@@ -221,7 +222,7 @@ function _markPendingRestore(gn) {
         try {
             const nick = Player.Nickname || Player.Name;
             sendLocalizedAction('hl', 'pendingRestore', [nick, HEARTLOCK_NAME]);
-        } catch {}
+        } catch (error) { reportError('lock: pendingRestore notice', error); }
         log('restore: pending (dependent asset not loaded) for', gn);
     }
 }
@@ -258,7 +259,7 @@ export function restoreLockFromConfig(gn, cfg, updateUI = true) {
             state.operations.restoring = false;
             if (!item) item = InventoryGet?.(Player, gn);
             if (!item) { _markPendingRestore(gn); return 'pending'; }
-        } catch (e) { state.operations.restoring = false; log('restore: error', e); return 'skip'; }
+        } catch (e) { state.operations.restoring = false; reportError(`lock: restore ${gn}`, e, 'error'); return 'skip'; }
     }
     // 到此 item 的 asset 應與 cfg 相符（原本相符，或已由 snapshot 重穿）
     if (cfg.assetName && item.Asset?.Name !== cfg.assetName) return 'skip';
@@ -275,7 +276,7 @@ export function restoreLockFromConfig(gn, cfg, updateUI = true) {
     try {
         const hsAsset = AssetGet?.('Female3DCG', 'ItemMisc', HSLOCK_NAME);
         if (hsAsset) InventoryLock?.(Player, item, { Asset: hsAsset }, cfg.owner, false);
-    } catch {}
+    } catch (error) { reportError(`lock: InventoryLock ${gn}`, error, 'error'); }
     if (item.Property?.LockedBy !== HSLOCK_NAME) { _markPendingRestore(gn); return 'pending'; }
     if (restoreEquipment) restoreSnapshotLock(item, snapshot, cfg);
     if (!item.Property) item.Property = {};
@@ -287,12 +288,12 @@ export function restoreLockFromConfig(gn, cfg, updateUI = true) {
     item.Property.LockPickSeed = '8,3,5,10,4,2,6,7,1,9,0,11';
     item.Property.ExclusiveUnlock = true;
     if (cfg.lockId) item.Property.HeartLockId = cfg.lockId;
-    try { ValidationSanitizeProperties?.(Player, item); ValidationSanitizeLock?.(Player, item); } catch {}
+    try { ValidationSanitizeProperties?.(Player, item); ValidationSanitizeLock?.(Player, item); } catch (error) { reportError('lock: sanitize restored item', error); }
     _pendingRestore.delete(gn);   // 復原成功 → 解除暫掛
     // 該部位同時有 BCX 屬性詛咒時 → 重新蓋章其基準，避免 BCX 判為改動而洗版
-    try { rebaselineCurseIfNeeded(gn); } catch {}
+    try { rebaselineCurseIfNeeded(gn); } catch (error) { reportError('lock: BCX rebaseline', error); }
     if (updateUI) {
-        try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch {}
+        try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); }
     }
     return 'ok';
 }
@@ -310,7 +311,7 @@ export function cleanHeartLockProperty(C, itemOrGrp) {
         const keys = Object.keys(item.Property);
         if (keys.length === 1 && keys[0] === 'Effect' && item.Property.Effect?.length === 0)
             item.Property = undefined;
-    } catch {}
+    } catch (error) { reportError('lock: clean property', error); }
 }
 
 export function checkLockIntegrity() {
@@ -345,8 +346,8 @@ export function checkLockIntegrity() {
         else if (cfg.lockId && Number(cfg.owner) === Number(item.Property?.LockMemberNumber)
             && restoreSnapshotCraft(item, cfg._fullSnapshot)) {
             // Repair metadata lost by an earlier restore without re-locking the item.
-            try { rebaselineCurseIfNeeded(gn); } catch {}
-            try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch {}
+            try { rebaselineCurseIfNeeded(gn); } catch (error) { reportError('lock: BCX rebaseline', error); }
+            try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); }
         }
     }
     cleanupFakeLocks();
@@ -376,12 +377,12 @@ export function cleanupFakeLocks() {
             // 無設定 → 本來就不該有鎖 → 抹掉假貼圖（Name/HeartLockId）
             cleanHeartLockProperty(Player, item);
             // 若該部位仍有 BCX 屬性詛咒，重蓋章基準使其不再含 Name，避免下次又被加回
-            try { rebaselineCurseIfNeeded(gn); } catch {}
+            try { rebaselineCurseIfNeeded(gn); } catch (error) { reportError('lock: BCX rebaseline', error); }
             changed = true;
             log('cleanupFakeLocks: stripped fake heart lock on', gn);
         }
     });
-    if (changed) { try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch {} }
+    if (changed) { try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); } }
 }
 
 // Full-character and individual-item events share one sliding conflict window.

@@ -1,4 +1,5 @@
 // 統一管理 bcModSdk hooks、計時器與額外清理函式。
+import { reportError } from '../util/report.js';
 export function createHookRegistry(modApi) {
     const disposers = new Set();
     let disposed = false;
@@ -11,7 +12,7 @@ export function createHookRegistry(modApi) {
         };
         disposers.add(release);
         if (disposed) {
-            try { release(); } catch {}
+            try { release(); } catch (error) { reportError('registry: late dispose', error); }
         }
         return release;
     };
@@ -41,7 +42,7 @@ export function createHookRegistry(modApi) {
         dispose: () => {
             disposed = true;
             for (const disposer of [...disposers].reverse()) {
-                try { disposer(); } catch {}
+                try { disposer(); } catch (error) { reportError('registry: dispose', error); }
             }
         },
     };

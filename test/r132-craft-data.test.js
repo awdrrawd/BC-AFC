@@ -4,17 +4,18 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { URL } from 'node:url';
 import v8 from 'node:v8';
+import { reportError } from '../src/util/report.js';
 const structuredClone = value => v8.deserialize(v8.serialize(value));
 
 function runtime() {
-    const c = vm.createContext({ structuredClone, GameVersion: 'R132Beta3',
+    const c = vm.createContext({ reportError, structuredClone, GameVersion: 'R132Beta3',
         ExtendedItemTypeToRecord: (_asset, type) => ({ converted: type }),
         Player: { Appearance: [], AppearanceFull: [] }, InventoryGet: () => ({ Asset: { Name: 'Cuffs' } }),
         syncs: 0, updates: 0, ServerPlayerIsInChatRoom: () => true,
     });
     c.ServerPlayerAppearanceSync = () => c.syncs++;
     c.ChatRoomCharacterUpdate = () => c.updates++;
-    vm.runInContext(fs.readFileSync(new URL('../src/compat/r132-craft.js', import.meta.url), 'utf8').replace(/export /g, ''), c);
+    vm.runInContext(fs.readFileSync(new URL('../src/compat/r132-craft.js', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm, '').replace(/export /g, ''), c);
     return c;
 }
 

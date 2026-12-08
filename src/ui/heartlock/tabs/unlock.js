@@ -1,3 +1,4 @@
+import { reportError } from '../../../util/report.js';
 import { CC, HEARTLOCK_NAME, HEARTKEY_IMAGE } from '../../../features/heartlock/config.js';
 import { th as T } from '../../../i18n/i18n.js';
 import { hlEl, hlBtn } from '../helpers.js';
@@ -25,9 +26,9 @@ export function hlTabUnlock(el, ch, gn, cfg) {
             InventoryUnlock?.(ch, gn);
             if (item?.Property?.LockedBy) return;
             ChatRoomCharacterUpdate?.(ch);
-            try { sendLocalizedAction('hl','unlockDone',[Player.Nickname||Player.Name, ch.Nickname||ch.Name, HEARTLOCK_NAME]); } catch {}
+            try { sendLocalizedAction('hl','unlockDone',[Player.Nickname||Player.Name, ch.Nickname||ch.Name, HEARTLOCK_NAME]); } catch (error) { reportError('unlock: notice', error); }
             emitHeartLockEvent('panel-close'); DialogFocusItem=null;
-        } catch {}
+        } catch (error) { reportError('unlock: confirm', error, 'error'); }
     },`background:${CC.danger};border-color:#FF4444;font-size:1.05em;padding:.5em 1.5em;`);
     const noBtn = hlBtn(T('unlockCancel'),false,()=>{ confirmRow.style.display='none'; unlockBtn.style.display=''; },'font-size:1.05em;padding:.5em 1.5em;');
     confirmRow.appendChild(yesBtn); confirmRow.appendChild(noBtn);

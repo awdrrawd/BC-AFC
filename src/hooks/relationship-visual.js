@@ -1,3 +1,4 @@
+import { reportError } from '../util/report.js';
 import { STAGE_COLOR } from '../core/config.js';
 import { getSharedSettings } from '../core/settings.js';
 import { stageLabel } from '../i18n/i18n.js';
@@ -48,7 +49,7 @@ export function installRelationshipDialogHooks(registry) {
     // R134 的聊天室畫面由 ChatRoomViews 以載入時的函式參照呼叫，hook 全域的
     // ChatRoomCharacterViewDraw / ChatRoomMenuDraw 都不會被觸發，因此改為定時注入。
     const injectDialogs = () => {
-        try { if (CurrentCharacter) injectAFCDialogs(CurrentCharacter); } catch {}
+        try { if (CurrentCharacter) injectAFCDialogs(CurrentCharacter); } catch (error) { reportError('injectAFCDialogs', error); }
     };
     registry.interval(injectDialogs, 1000);
 }

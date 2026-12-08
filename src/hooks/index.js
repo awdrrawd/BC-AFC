@@ -2,6 +2,7 @@
 //  AFC hooks 與共用訊息通道入口
 // ════════════════════════════════════════
 
+import { reportError } from '../util/report.js';
 import {
     PROFILE_PANEL_X, PROFILE_PANEL_Y, PROFILE_PANEL_W, PROFILE_PANEL_H,
 } from '../core/config.js';
@@ -82,7 +83,7 @@ export function setupHooks(registry) {
             if (!profilePageFresh) {
                 setProfilePageFresh(true);
                 setLastOnlineFetch(0);
-                refreshOnlineFriends().catch(() => {});
+                refreshOnlineFriends().catch(error => reportError('online: refresh', error));
             }
 
             const C = getCurrentViewingCharacter();
@@ -91,14 +92,14 @@ export function setupHooks(registry) {
             drawProfilePanel();
             return result;
         } catch (e) {
-            console.error("🐈‍⬛ [AFC] ❌ InformationSheetRun:", e.message);
+            reportError('InformationSheetRun', e, 'error');
             return result;
         }
     });
     // 按鈕與面板是 DOM 元素（見 ui/relationships/profile.js），點擊由元素自己處理，
     //  不再需要 InformationSheetClick hook。資料頁卸載時移除 DOM。
     hook("InformationSheetUnload", 0, (args, next) => {
-        try { setProfilePanelOpen(false); removeProfileDom(); } catch {}
+        try { setProfilePanelOpen(false); removeProfileDom(); } catch (error) { reportError('InformationSheetUnload', error); }
         return next(args);
     });
     hook("InformationSheetExit", 10, (args, next) => {
@@ -114,7 +115,7 @@ export function setupHooks(registry) {
         try {
             if (data?.BeepType === "Lovers") { handleBCLoverProposal(data); return; }
             parseAccountBeep(data);
-        } catch {}
+        } catch (error) { reportError('AccountBeep handler', error, 'error'); }
     });
 
     // ── 房間同步 ────────────────────────────────────────────────
@@ -128,7 +129,7 @@ export function setupHooks(registry) {
             }
         }, 600);
         // 房內角色的 OnlineSharedSettings 載入後做雙向對帳，自動補齊不對稱
-        setTimeout(() => { try { reconcileWithRoom(); } catch {} }, 1800);
+        setTimeout(() => { try { reconcileWithRoom(); } catch (error) { reportError('reconcileWithRoom', error); } }, 1800);
         return result;
     });
 
@@ -169,11 +170,11 @@ export function setupHooks(registry) {
                     friend.ChatRoomSpace = loversPrivateRoom[friend.MemberNumber].ChatRoomSpace;
                 }
             }
-        } catch {}
+        } catch (error) { reportError('FriendList room names', error); }
         // R133 的 FriendListLoadFriendList 是同步函式（舊版 hook 用 async 包裝，會改變回傳型別，
         // 且 decorate 失敗會變成 unhandled rejection）。同步版本維持原回傳值；若某版本回傳
         // Promise，則等它完成後再美化。
-        const decorate = () => { try { decorateFriendList(); } catch (e) { console.error("🐈‍⬛ [AFC] decorateFriendList:", e?.message); } };
+        const decorate = () => { try { decorateFriendList(); } catch (e) { reportError('decorateFriendList', e, 'error'); } };
         const result = next(args);
         if (typeof result?.then === 'function') return result.then(value => { decorate(); return value; });
         decorate();
@@ -182,7 +183,7 @@ export function setupHooks(registry) {
 
     // ── 離開私人房：通知戀人移除已分享的房名 ─────────────────────
     hook("ChatRoomLeave", 5, (args, next) => {
-        try { if (ChatRoomData) clearSharedRoomName(); } catch {}
+        try { if (ChatRoomData) clearSharedRoomName(); } catch (error) { reportError('clearSharedRoomName', error); }
         setCurrentPrivateRoomName("");
         return next(args);
     });

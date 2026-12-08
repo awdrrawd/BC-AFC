@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { reportError } from '../src/util/report.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -29,7 +30,7 @@ test('registry releases hooks once and cancels timers in disposed scopes', t => 
 function profileRuntime() {
     const hooks = {};
     const c = vm.createContext({
-        console: { log() {}, error() {} },
+        reportError, console: { log() {}, error() {} },
         installRelationshipVisualHooks() {}, installRelationshipDialogHooks() {}, registerSocketListener() {},
         profilePanelOpen: true, CurrentScreen: 'InformationSheet', InformationSheetSecondScreen: false,
         PROFILE_PANEL_X: 0, PROFILE_PANEL_Y: 0, PROFILE_PANEL_W: 100, PROFILE_PANEL_H: 100,

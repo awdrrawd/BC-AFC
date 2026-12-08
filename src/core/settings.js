@@ -3,6 +3,7 @@
 //  設定讀寫：OnlineSharedSettings.AFC（共享）+ ExtensionSettings.AFC（私人）
 // ════════════════════════════════════════
 
+import { reportError } from '../util/report.js';
 import { MOD_VERSION } from './config.js';
 import { setLastKnownLoverCount } from './state.js';
 
@@ -114,7 +115,7 @@ export function getPrivateSettings() {
     try {
         return _unpackPrivate(JSON.parse(raw));
     } catch (e) {
-        console.error("🐈‍⬛ [AFC] ❌ 解析私人設定失敗:", e.message);
+        reportError('解析私人設定失敗', e, 'error');
         return _unpackPrivate(defaultPrivate());
     }
 }
@@ -124,7 +125,7 @@ export function savePrivateSettings(settings) {
         Player.ExtensionSettings.AFC = JSON.stringify(_packPrivate(settings));
         if (typeof ServerPlayerExtensionSettingsSync === 'function')
             ServerPlayerExtensionSettingsSync("AFC");
-    } catch (e) { console.error("🐈‍⬛ [AFC] ❌ 儲存私人設定失敗:", e.message); }
+    } catch (e) { console.error("🐈‍⬛ [AFC] ❌ 儲存私人設定失敗:", e); }
 }
 
 export function saveSharedSettings() {

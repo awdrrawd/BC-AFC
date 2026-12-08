@@ -1,3 +1,4 @@
+import { reportError } from '../util/report.js';
 import { BEEP } from './config.js';
 import { setLastKnownLoverCount } from './state.js';
 import { getSharedSettings, saveSharedSettings, defaultPrivate } from './settings.js';
@@ -13,10 +14,10 @@ export function factoryReset() {
         const lovers = (getSharedSettings()?.lovers ?? []).slice();
         // 1) 通知所有戀人解除關係（BREAKUP 讓對方也移除）
         for (const l of lovers) {
-            try { sendBeep(l.memberNumber, BEEP.BREAKUP); } catch {}
+            try { sendBeep(l.memberNumber, BEEP.BREAKUP); } catch (error) { reportError('factoryReset: breakup beep', error); }
         }
         // 2) 破壞所有戀人鎖（HeartLock，bundle 內直接呼叫）
-        try { clearAllLocks(); } catch (e) { console.error("🐈‍⬛ [AFC] ❌ 破壞戀人鎖失敗:", e?.message); }
+        try { clearAllLocks(); } catch (e) { console.error("🐈‍⬛ [AFC] ❌ 破壞戀人鎖失敗:", e); }
         // 3) 重置 AFC 私人 / 共享設定為預設
         delete Player.OnlineSharedSettings.AFC;
         delete Player.ExtensionSettings.AFC_Data;
@@ -28,10 +29,10 @@ export function factoryReset() {
         getSharedSettings();
         saveSharedSettings();
         // AFC 只同步自己的鍵；共享設定維持原本的 AccountUpdate。
-        try { if (typeof ServerPlayerExtensionSettingsSync === 'function') ServerPlayerExtensionSettingsSync('AFC'); } catch {}
-        try { ServerAccountUpdate?.QueueData?.({ OnlineSharedSettings: Player.OnlineSharedSettings }, true); } catch {}
+        try { if (typeof ServerPlayerExtensionSettingsSync === 'function') ServerPlayerExtensionSettingsSync('AFC'); } catch (error) { reportError('factoryReset: sync private', error); }
+        try { ServerAccountUpdate?.QueueData?.({ OnlineSharedSettings: Player.OnlineSharedSettings }, true); } catch (error) { reportError('factoryReset: sync shared', error); }
         console.warn("🐈‍⬛ [AFC] ⚠️ 已執行初廠設定（戀人關係解除、所有戀人鎖破壞、設定重置）");
-        try { toast(t('factoryDone'), 8000, "#e53935"); } catch {}
-        try { chatLocalNotice(t('factoryDone')); } catch {}
-    } catch (e) { console.error("🐈‍⬛ [AFC] ❌ 初廠設定失敗:", e?.message); }
+        try { toast(t('factoryDone'), 8000, "#e53935"); } catch (error) { reportError('factoryReset: toast', error); }
+        try { chatLocalNotice(t('factoryDone')); } catch (error) { reportError('factoryReset: chat notice', error); }
+    } catch (e) { console.error("🐈‍⬛ [AFC] ❌ 初廠設定失敗:", e); }
 }

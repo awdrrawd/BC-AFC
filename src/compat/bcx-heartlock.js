@@ -6,6 +6,7 @@
 //  普通 BC 鎖只加 LockedBy / LockMemberNumber(皆在 BCX 忽略清單),故無此問題。
 // ════════════════════════════════════════
 
+import { reportError } from '../util/report.js';
 import { MOD_NAME } from '../features/heartlock/config.js';
 import { log } from '../features/heartlock/util.js';
 
@@ -22,7 +23,7 @@ function getBcxApi() {
         if (api) { _api = api; }
         else if (!_apiTried) { _apiTried = true; }
         return _api;
-    } catch { return null; }
+    } catch (error) { reportError('BCX getModApi', error); return null; }
 }
 
 /** 該部位是否有「會強制屬性」的 BCX 詛咒(curseProperty=true 才會洗版)。 */
@@ -33,7 +34,7 @@ export function bcxCursePropertyActive(groupName) {
     try {
         const info = api.getCurseInfo(groupName);
         return !!(info && info.active && info.curseProperty);
-    } catch { return false; }
+    } catch (error) { reportError('BCX getCurseInfo', error); return false; }
 }
 
 /**
@@ -51,7 +52,7 @@ export function rebaselineCurseIfNeeded(groupName) {
             api.sendQuery('curseItem', { Group: groupName, curseProperties: true }, 'Player'),
         ).then(
             () => log('bcx: rebaselined curse for', groupName),
-            () => {},
+            error => reportError('BCX curseItem', error),
         );
-    } catch { /* no-op */ }
+    } catch (error) { reportError('BCX curseItem', error); }
 }

@@ -1,3 +1,4 @@
+import { reportError } from '../../util/report.js';
 import { getLockDraft } from './crafting/draft-config.js';
 // ════════════════════════════════════════
 //  HeartLock module: storage.js
@@ -92,7 +93,7 @@ export function deleteConfig(groupName, expectedLockId) {
 export function saveAndSync() {
     if (!ensureStorage()) return;
     Player.HeartLock.updatedAt = Date.now();   // ALL 時間戳：任何上鎖/解鎖/設定變動都更新
-    try { if (typeof ServerPlayerExtensionSettingsSync === 'function') ServerPlayerExtensionSettingsSync(EXT_KEY); } catch {}
+    try { if (typeof ServerPlayerExtensionSettingsSync === 'function') ServerPlayerExtensionSettingsSync(EXT_KEY); } catch (error) { reportError('heartlock: persist storage', error, 'error'); }
     const publicLocks = {};
     for (const [group, cfg] of Object.entries(Player.HeartLock.padlocks ?? {})) {
         publicLocks[group] = { owner: cfg.owner, assetName: cfg.assetName, lockId: cfg.lockId, lockTs: cfg.lockTs };
@@ -112,7 +113,7 @@ function adoptOnlineStorage(data) {
     saveAndSync();
     emitHeartLockEvent('storage-recovery-approved');
     emitHeartLockEvent('storage-restored');
-    try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch {}
+    try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('heartlock: refresh after restore', error); }
 }
 
 // 新的空資料是合法解鎖。只選較新的備份，補回缺失鎖必須先詢問。
