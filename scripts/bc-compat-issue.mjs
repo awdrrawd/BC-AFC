@@ -40,7 +40,7 @@ ${log.trim().slice(0, 40000)}
 
 > 此議題由每週檢查自動維護：缺失清單改變時更新內文並留言，全部恢復後自動關閉。${runUrl ? `\n> 最近一次執行：${runUrl}` : ''}`;
 
-try { gh('label', 'create', 'bc-compat', '--color', 'D93F0B', '--description', 'BC 更新造成 AFC hook 失效', '--force'); } catch {}
+try { gh('label', 'create', 'bc-compat', '--color', 'D93F0B', '--description', 'BC 更新造成 AFC hook 失效', '--force'); } catch (error) { console.warn('建立 label 失敗（繼續執行）:', error.message); }
 const open = JSON.parse(gh('issue', 'list', '--label', 'bc-compat', '--state', 'open', '--json', 'number,body', '--limit', '20'));
 const existing = open[0];
 const tmp = `${process.env.RUNNER_TEMP ?? '.'}/bc-compat-body.md`;

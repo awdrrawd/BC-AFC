@@ -1,3 +1,4 @@
+import { reportError } from '../../util/report.js';
 import { installHeartLockRemovalHook, repairHeartLockDuplicates } from './removal.js';
 import { installHeartLockPropertyHooks, restoreHeartLockMarkers } from '../../compat/r132-heartlock.js';
 import { installHeartLockValidateHook } from '../../compat/r134-heartlock.js';
@@ -99,7 +100,7 @@ export function installHeartLockHooks(registry) {
     });
     hook('InventoryItemMiscHighSecurityPadlockClick', 11, (args, next) => {
         if (window.DialogFocusSourceItem?.Property?.Name !== HEARTLOCK_NAME) {
-            try { return next(args); } catch { return; }
+            try { return next(args); } catch (error) { reportError('padlock click (native/other mod)', error, 'error'); return; }
         }
         // DOM 面板已接管所有點擊事件
     });
@@ -124,7 +125,7 @@ export function installHeartLockHooks(registry) {
 
     // ── 圖片替換 ──
     hook('DrawImageResize', 0, swapHeartPreview);
-    try { hook('DrawImage', 0, swapHeartPreview); } catch {}
+    try { hook('DrawImage', 0, swapHeartPreview); } catch (error) { reportError('hook DrawImage', error); }
     hook('ElementButton.CreateForAsset', 0, (args, next) => {
         args[4] ??= {};
         const asset = ('Asset' in args[1]) ? args[1].Asset : args[1];
@@ -143,7 +144,7 @@ export function installHeartLockHooks(registry) {
     });
 
     // ── 鎖圖示 tooltip ──
-    try { hook('InterfaceTextGet', 2, (args, next) => { const key = String(args[0] ?? ''); if (key === HEARTLOCK_NAME) return T('lockedBy', HEARTLOCK_NAME); return next(args); }); } catch {}
+    try { hook('InterfaceTextGet', 2, (args, next) => { const key = String(args[0] ?? ''); if (key === HEARTLOCK_NAME) return T('lockedBy', HEARTLOCK_NAME); return next(args); }); } catch (error) { reportError('hook InterfaceTextGet', error); }
     try {
         // 訂製特性頁與圖示重載直接呼叫 _ParseIcons，不會經過 Create。
         hook('ElementButton._ParseIcons', 11, (args, next) => {
@@ -156,7 +157,7 @@ export function installHeartLockHooks(registry) {
             }
             return next(args);
         });
-    } catch {}
+    } catch (error) { reportError('hook ElementButton._ParseIcons', error); }
 
     // ── PickLock 隱藏 ──
     hook('DialogMenuButtonBuild', 0, (args, next) => {
@@ -232,7 +233,7 @@ export function installHeartLockHooks(registry) {
             const item = C.Appearance?.find(i => i.Asset?.Group?.Name === gn);
             if (item) Object.assign(item.Property ?? (item.Property = {}), prop);
         });
-        if (snapshots.length > 0 && C.IsPlayer?.()) { try { ChatRoomCharacterUpdate?.(C); } catch {} }
+        if (snapshots.length > 0 && C.IsPlayer?.()) { try { ChatRoomCharacterUpdate?.(C); } catch (error) { reportError('CharacterReleaseTotal sync', error); } }
         return result;
     });
 

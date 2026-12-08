@@ -1,3 +1,4 @@
+import { reportError } from '../../util/report.js';
 import { GRAB_WINDOW_MS, GRAB_COOLDOWN_MS, HEARTLOCK_NAME } from './config.js';
 import { sendLocalizedAction } from '../../i18n/l10n.js';
 
@@ -28,6 +29,6 @@ export function recordProtectionConflict() {
     if (triggers.length < 4) return true;
     pausedUntil = now + GRAB_COOLDOWN_MS;
     triggers = [];
-    try { sendLocalizedAction('hl', 'protectDisabled', [Player.Nickname || Player.Name, HEARTLOCK_NAME]); } catch {}
+    try { sendLocalizedAction('hl', 'protectDisabled', [Player.Nickname || Player.Name, HEARTLOCK_NAME]); } catch (error) { reportError('protection: notice', error); }
     return false;
 }

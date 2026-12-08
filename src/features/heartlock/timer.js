@@ -1,3 +1,4 @@
+import { reportError } from '../../util/report.js';
 import { removeLock } from './lock.js';
 // ════════════════════════════════════════
 //  HeartLock module: timer.js
@@ -6,7 +7,6 @@ import { removeLock } from './lock.js';
 
 import { HEARTLOCK_NAME } from './config.js';
 import { state } from './state.js';
-import { log } from './util.js';
 import { ensureStorage } from './storage.js';
 import { parseUnlockTime } from './validate.js';
 import { sendLocalizedAction } from '../../i18n/l10n.js';
@@ -26,8 +26,8 @@ export function checkTimers() {
         if (due == null || now < Date.parse(due)) continue;
         try {
             if (removeLock(gn, { removeRestraint: !!cfg.removeRestraints })) {
-                try { sendLocalizedAction('hl', 'timerExpired', [Player.Nickname || Player.Name, HEARTLOCK_NAME]); } catch {}
+                try { sendLocalizedAction('hl', 'timerExpired', [Player.Nickname || Player.Name, HEARTLOCK_NAME]); } catch (error) { reportError('timer: expiry notice', error); }
             }
-        } catch (e) { log('checkTimers error: ' + e.message); }
+        } catch (e) { reportError(`timer: unlock ${gn}`, e, 'error'); }
     }
 }

@@ -1,3 +1,4 @@
+import { reportError } from '../util/report.js';
 import { getLockDraft } from '../features/heartlock/crafting/draft-config.js';
 // ════════════════════════════════════════
 //  HeartLock module: net.js
@@ -22,7 +23,7 @@ export function sendSettingsChange(character, groupName) {
         const wearer = character.Nickname || character.Name;
         const self   = Player.Nickname || Player.Name;
         sendLocalizedAction('hl', 'settingsChanged', [self, wearer, HEARTLOCK_NAME]);
-    } catch {}
+    } catch (error) { reportError('net: settingsChanged notice', error); }
 }
 
 // 心鎖通訊原則：
@@ -33,7 +34,7 @@ export function sendSettingsChange(character, groupName) {
 function sendHidden(target, content, entry) {
     try {
         ServerSend('ChatRoomChat', { Type: 'Hidden', Content: content, Target: target, Dictionary: [{ ...entry, Target: target }] });
-    } catch {}
+    } catch (error) { reportError(`net: send ${content}`, error, 'error'); }
 }
 
 /** 掛鎖者本人，或穿戴者授權的主人／戀人，才能看到鎖的私密細節。 */
@@ -135,7 +136,7 @@ export function handleHidden(data) {
         saveAndSync();
         sendLockConfig(data.Sender, e.Group);   // 讓掛鎖者的面板拿到最新設定
         // 若該部位有 BCX 屬性詛咒 → 待 appearance 同步反映鎖屬性後，重新蓋章 curse 基準避免洗版
-        try { rebaselineCurseIfNeeded(e.Group); } catch {}
+        try { rebaselineCurseIfNeeded(e.Group); } catch (error) { reportError('net: BCX rebaseline', error); }
     }
     if (data.Content === 'HeartLock::Update') {
         const e = data.Dictionary?.find(d => d?.Tag === 'HeartLock::Update');

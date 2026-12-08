@@ -1,5 +1,6 @@
 // Temporary R132 data migration, based on the supplied Craft Hotfix [A].
 // No DialogInventory or ExpressionQueue patches belong in this module.
+import { reportError } from '../util/report.js';
 const r132FullCraftKeys = [
     'Item', 'Color', 'Lock', 'ItemProperty', 'TypeRecord', 'Type',
     'DifficultyFactor', 'OverridePriority', 'Disabled',
@@ -18,11 +19,11 @@ export function r132CompleteCraft(craft, asset = null) {
     // Work on a copy so frozen/shared craft records and saved backups stay intact.
     let copy;
     try { copy = structuredClone(craft); }
-    catch { return craft; }
+    catch (error) { reportError('r132: clone craft', error); return craft; }
     if (copy.TypeRecord == null && typeof copy.Type === 'string' && copy.Type !== '') {
         if (!asset || typeof ExtendedItemTypeToRecord !== 'function') return craft;
         try { copy.TypeRecord = ExtendedItemTypeToRecord(asset, copy.Type); }
-        catch { return craft; } // Keep legacy identity for a later retry.
+        catch (error) { reportError('r132: craft TypeRecord', error); return craft; } // Keep legacy identity for a later retry.
     }
     if (typeof copy.Item !== 'string') copy.Item = asset.Name;
     if (typeof copy.Color !== 'string') copy.Color = '';

@@ -31,7 +31,7 @@ export function localizeChatRoomMessage(data) {
     try {
         const parsed = JSON.parse(marker.data ?? '[]');
         if (Array.isArray(parsed)) args = parsed;
-    } catch {}
+    } catch { /* 他人訊息的資料不可信，格式錯誤時以空參數處理；不記錄以免被洗版 */ }
     const text = L10N.tl(L10N.lang(), marker.ns, marker.key, ...args);
     if (text == null) return;
     const custom = dict.find(entry => typeof entry?.Tag === 'string' && entry.Tag.includes('CUSTOM_SYSTEM_ACTION'));

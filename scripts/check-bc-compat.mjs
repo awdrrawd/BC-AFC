@@ -83,7 +83,7 @@ function main() {
     const bcDir = process.argv[2];
     if (!bcDir) { console.error('用法: node scripts/check-bc-compat.mjs <BC 原始碼目錄>'); process.exit(2); }
     const ours = walk('src').map(file => readFileSync(file, 'utf8'));
-    const theirs = ['Scripts', 'Screens'].flatMap(dir => { try { return walk(join(bcDir, dir)); } catch { return []; } });
+    const theirs = ['Scripts', 'Screens'].flatMap(dir => { try { return walk(join(bcDir, dir)); } catch (error) { console.warn(`無法讀取 BC 的 ${dir}/:`, error); return []; } });
     if (!theirs.length) { console.error(`在 ${bcDir} 找不到 BC 的 Scripts/ 或 Screens/ 目錄`); process.exit(2); }
     const targets = extractHookTargets(ours);
     const bcText = theirs.map(file => readFileSync(file, 'utf8')).join('\n');

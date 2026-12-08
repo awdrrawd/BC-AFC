@@ -3,6 +3,7 @@
 //  線上狀態查詢（OnlineFriends 快取）
 // ════════════════════════════════════════
 
+import { reportError } from '../util/report.js';
 import {
     onlineFriendsCache, setOnlineFriendsCache,
     lastOnlineFetch, setLastOnlineFetch,
@@ -47,7 +48,7 @@ export function refreshOnlineFriends(force = false) {
         unregister = registerSocketListener("AccountQueryResult", handler);
         removeDisconnect = registerSocketListener('disconnect', () => finish(false));
         try { ServerSend("AccountQuery", { Query: "OnlineFriends" }); }
-        catch { finish(false); }
+        catch (error) { reportError('online: AccountQuery', error); finish(false); }
     });
     const pending = request.finally(() => { if (onlineFetch === pending) onlineFetch = null; });
     onlineFetch = pending;

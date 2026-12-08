@@ -8,6 +8,7 @@
 //  多國語系：EN / TW / CN / DE / FR / RU / UA，每次呼叫動態偵測語系。
 // ════════════════════════════════════════
 
+import { reportError } from '../util/report.js';
 import { L10N } from './l10n.js';
 
 // 支援語系（缺翻譯的 key 由引擎自動 fallback：TW/CN 互退→EN；其餘→EN）
@@ -23,7 +24,7 @@ function assetUrl(path) {
         url.pathname = url.pathname.replace(/\/assets\/[^/]+$/, '/' + String(path).replace(/^\//, ''));
         url.search = '';
         return url.toString();
-    } catch { return String(path); }
+    } catch (error) { reportError('i18n: asset URL', error); return String(path); }
 }
 
 // 抓「目前語言 + EN 後備」（CN 再加 TW）的純 JSON 字庫並註冊到共用引擎。
@@ -38,7 +39,7 @@ export async function ensureAfcI18n() {
             for (const c of T_LANGS) maps[ns][c] = assetUrl(`Translation/${ns}/${c}.json`);
         }
         await Promise.all(['afc', 'hl'].map(ns => eng.ensure(ns, maps[ns], detectLang())));
-    } catch (e) { console.warn('🐈‍⬛ [AFC] 翻譯載入失敗，改用內建後備:', e.message); }
+    } catch (e) { console.warn('🐈‍⬛ [AFC] 翻譯載入失敗，改用內建後備:', e); }
 }
 
 // 每次呼叫時才偵測語系，避免模組載入時 TranslationLanguage 尚未設定

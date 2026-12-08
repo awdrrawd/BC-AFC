@@ -1,3 +1,4 @@
+import { reportError } from '../../util/report.js';
 import { getSharedSettings } from '../../core/settings.js';
 // ════════════════════════════════════════
 //  HeartLock module: vibe.js
@@ -47,11 +48,11 @@ export function vibeStep() {
         if (!isOrgasmInProgress(Player.ArousalSettings)) ActivityTimerProgress(Player, totalDelta);
         if (vlvl > 0 && animMs > 0) startVibeAnim(vlvl, animMs); // 抖動動畫（HSC 手法，見下）
         ActivityChatRoomArousalSync(Player);                   // 同步給房間（其他玩家依其可見度設定看到）
-    } catch {}
+    } catch (error) { reportError('vibe: arousal step', error); }
 
     // 震動音效（只有自己聽到）
     if (getSharedSettings()?.enableVibeSound ?? true) {
-        try { AudioPlaySoundEffect("VibrationShort"); } catch {}
+        try { AudioPlaySoundEffect("VibrationShort"); } catch (error) { reportError('vibe: sound', error); }
     }
 
     state.vibe.cycle = (state.vibe.cycle + 1) % VIBE_MSG_CYCLE;
@@ -69,7 +70,7 @@ export function vibeStep() {
                         // 'local' — 只有自己看到
                         ChatRoomSendLocal(msg);
                     }
-                } catch {}
+                } catch (error) { reportError('vibe: message', error); }
             }
         }
     }

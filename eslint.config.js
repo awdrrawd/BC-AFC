@@ -55,7 +55,8 @@ export default [
     },
     rules: {
       'no-unused-vars': ['warn', { args: 'none', varsIgnorePattern: '^_' }],
-      'no-empty': 'off',
+      // 禁止靜默吞錯：catch 內至少呼叫 reportError，或用註解說明為何可忽略。
+      'no-empty': 'error',
       'no-cond-assign': 'off',
       // 對方玩家的名稱、備註等資料不可信；寫入 HTML 一律改用 textContent / DOM 節點。
       // （曾因 innerHTML 插入對方自報的名稱造成 HTML 注入。）
