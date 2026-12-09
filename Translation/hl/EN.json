@@ -65,5 +65,8 @@
   "craftLockRemove": "Remove the item when the timer expires",
   "craftLockHint": "Save settings in the lock tabs, then confirm the recipe. The timer represents the duration after use and starts when the item is locked.",
   "craftLockSave": "Apply lock settings",
-  "craftLockCancel": "Cancel"
+  "craftLockCancel": "Cancel",
+  "restoreFailed": "The {1} on {0} could not be restored automatically after several attempts, so retries have stopped. Check the console and contact the lock owner.",
+  "applySendFailed": "Could not send the Heart Lock settings to {0}. The lock is on, but its timer and other settings may not have taken effect; open the lock panel to set them again.",
+  "unlockFailed": "Unlock failed. The lock is still engaged; please try again."
 }

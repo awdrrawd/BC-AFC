@@ -105,5 +105,7 @@
   "profilePage": "{0}/{1}",
   "loverLimit": "拓展恋人上限为 {0} 人（包含等待回复的申请）。",
   "targetLoverLimit": "{0} 的拓展恋人已达 {1} 人上限。",
-  "neverRecorded": "从未记录"
+  "neverRecorded": "从未记录",
+  "settingsSaveFailed": "🐈‍⬛ [AFC] 设置保存失败，更改未生效，已保留原有数据。请查看浏览器控制台。",
+  "factoryFailed": "🐈‍⬛ [AFC] 恢复出厂设置未完全完成（失败步骤：{0}），部分数据可能残留。请查看控制台后重试。"
 }

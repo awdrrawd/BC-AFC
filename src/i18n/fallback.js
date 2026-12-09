@@ -347,6 +347,14 @@ const AFC_FALLBACK = {
         "TW": "🐈‍⬛ [AFC] AFC 已回復初廠設定。",
         "EN": "🐈‍⬛ [AFC] AFC has been reset to factory defaults."
     },
+    "settingsSaveFailed": {
+        "TW": "🐈‍⬛ [AFC] 設定儲存失敗，變更未套用，已保留原有資料。請查看瀏覽器 Console。",
+        "EN": "🐈‍⬛ [AFC] Could not save settings, so the change was not applied. Your stored data was left untouched. Please check the browser console."
+    },
+    "factoryFailed": {
+        "TW": "🐈‍⬛ [AFC] 初廠設定未完全完成（失敗步驟：{0}），部分資料可能殘留。請查看 Console 後重試。",
+        "EN": "🐈‍⬛ [AFC] Factory reset did not finish (failed steps: {0}). Some data may remain; check the console and try again."
+    },
     "restoreTitle": {
         "TW": "戀人資料復原",
         "EN": "Lover Data Restore"
@@ -648,6 +656,18 @@ const HL_FALLBACK = {
     "unlockDone": {
         "TW": "{0}解開了{1}身上的{2}。",
         "EN": "{0} unlocked the {2} on {1}."
+    },
+    "restoreFailed": {
+        "TW": "{0}部位的{1}多次自動復原失敗，已停止重試。請查看 Console 並聯繫鎖主。",
+        "EN": "The {1} on {0} could not be restored automatically after several attempts, so retries have stopped. Check the console and contact the lock owner."
+    },
+    "applySendFailed": {
+        "TW": "無法將心鎖設定傳送給 {0}：鎖已上，但計時等設定可能未生效，請開啟鎖面板重新設定。",
+        "EN": "Could not send the Heart Lock settings to {0}. The lock is on, but its timer and other settings may not have taken effect; open the lock panel to set them again."
+    },
+    "unlockFailed": {
+        "TW": "解鎖失敗，鎖仍保持上鎖，請再試一次。",
+        "EN": "Unlock failed. The lock is still engaged; please try again."
     },
     "dbRestoreAnomaly": {
         "TW": "⚠ {0}的心鎖線上資料異常遺失，已由本機後備還原以下部位：{1}。若非你本人操作，請與鎖主確認。",

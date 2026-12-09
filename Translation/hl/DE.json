@@ -65,5 +65,8 @@
   "craftLockRemove": "Gegenstand nach Ablauf entfernen",
   "craftLockHint": "Einstellungen in den Schlossreitern speichern, dann das Rezept bestätigen. Die Sperrdauer beginnt erst beim tatsächlichen Abschließen.",
   "craftLockSave": "Schlosseinstellungen übernehmen",
-  "craftLockCancel": "Abbrechen"
+  "craftLockCancel": "Abbrechen",
+  "restoreFailed": "{1} an {0} konnte nach mehreren Versuchen nicht automatisch wiederhergestellt werden; weitere Versuche wurden gestoppt. Konsole prüfen und den Schlossbesitzer kontaktieren.",
+  "applySendFailed": "Die Herzschloss-Einstellungen konnten nicht an {0} gesendet werden. Das Schloss ist angelegt, aber Timer und weitere Einstellungen sind eventuell nicht wirksam; bitte im Schlosspanel erneut einstellen.",
+  "unlockFailed": "Entsperren fehlgeschlagen. Das Schloss ist weiterhin verschlossen; bitte erneut versuchen."
 }

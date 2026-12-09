@@ -11,7 +11,7 @@ import { th as T } from '../../i18n/i18n.js';
 import { emitHeartLockEvent } from './events.js';
 import { confirmInAFC } from '../../ui/confirmation.js';
 import { restoreHeartLockMarkers } from '../../compat/r132-heartlock.js';
-import { state, _pendingRestore } from './state.js';
+import { state, _pendingRestore, _restoreFailures } from './state.js';
 
 const reconciliations = new WeakMap();
 
@@ -86,14 +86,19 @@ export function deleteConfig(groupName, expectedLockId) {
     if (store.declinedRecovery) delete store.declinedRecovery[groupName];
     if (store.recoveryDecisions) delete store.recoveryDecisions[groupName];
     _pendingRestore.delete(groupName);
+    _restoreFailures.delete(groupName);
     saveAndSync();
     return true;
 }
 
+/** 存檔並發布公開摘要。回傳是否成功。
+ *  持久化（ExtensionSettings 同步）失敗時不發布公開摘要、不發出 storage-saved，
+ *  避免他人看到的狀態領先於實際存下來的資料；記憶體內資料保留，下次存檔會再嘗試。 */
 export function saveAndSync() {
-    if (!ensureStorage()) return;
+    if (!ensureStorage()) return false;
     Player.HeartLock.updatedAt = Date.now();   // ALL 時間戳：任何上鎖/解鎖/設定變動都更新
-    try { if (typeof ServerPlayerExtensionSettingsSync === 'function') ServerPlayerExtensionSettingsSync(EXT_KEY); } catch (error) { reportError('heartlock: persist storage', error, 'error'); }
+    try { if (typeof ServerPlayerExtensionSettingsSync === 'function') ServerPlayerExtensionSettingsSync(EXT_KEY); }
+    catch (error) { reportError('heartlock: persist storage', error, 'error'); return false; }
     const publicLocks = {};
     for (const [group, cfg] of Object.entries(Player.HeartLock.padlocks ?? {})) {
         publicLocks[group] = { owner: cfg.owner, assetName: cfg.assetName, lockId: cfg.lockId, lockTs: cfg.lockTs };
@@ -103,6 +108,7 @@ export function saveAndSync() {
         ServerAccountUpdate?.QueueData?.({ OnlineSharedSettings: Player.OnlineSharedSettings });
     }
     emitHeartLockEvent('storage-saved');
+    return true;
 }
 
 function adoptOnlineStorage(data) {

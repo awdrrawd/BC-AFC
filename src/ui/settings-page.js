@@ -14,6 +14,7 @@ import { initiateBreakup } from '../features/relationships/breakup.js';
 import { restoreAllLovers, restoreLover } from '../features/relationships/backup-restore.js';
 import { t, stageLabel } from '../i18n/i18n.js';
 import { daysSince, chatLocalNotice } from '../util/util.js';
+import { toast } from '../util/toast.js';
 
 export const AFCSettingsUI = (() => {
     // ── 座標（依 setting.txt 設計稿）──────────────────────────
@@ -451,11 +452,17 @@ export const AFCSettingsUI = (() => {
         const lovers = getSharedSettings()?.lovers ?? [];
         if (!priv) return;
 
+        // 儲存私人設定；失敗時提示並且不同步公開權限（畫面下一幀會重讀實際資料）。
+        const commit = (syncPerms = false) => {
+            if (!savePrivateSettings(priv)) { toast(t('settingsSaveFailed'), 6000, "#e53935"); return false; }
+            if (syncPerms) syncLockPermsToShared(priv);
+            return true;
+        };
+
         // 左欄 checkbox
         if (MouseIn(CB_X, 240, CB_SZ, CB_SZ)) {
             priv.enableAFC = !(priv.enableAFC ?? true);
-            savePrivateSettings(priv);
-            syncLockPermsToShared(priv);
+            commit(true);
             return;
         }
         // enableAFCLock — 現在可以勾選
@@ -463,24 +470,22 @@ export const AFCSettingsUI = (() => {
             priv.enableAFCLock = !(priv.enableAFCLock ?? true);
             // 關閉 AFCLock 時一併關閉 ownerLock
             if (!priv.enableAFCLock) priv.enableOwnerLock = false;
-            savePrivateSettings(priv);
-            syncLockPermsToShared(priv);
+            commit(true);
             return;
         }
         // enableOwnerLock — 只有 enableAFCLock 開啟時才響應
         if (MouseIn(CB_X, 390, CB_SZ, CB_SZ) && (priv.enableAFCLock ?? true)) {
             priv.enableOwnerLock = !(priv.enableOwnerLock ?? false);
-            savePrivateSettings(priv);
-            syncLockPermsToShared(priv);
+            commit(true);
             return;
         }
         if (MouseIn(CB_X, 535, CB_SZ, CB_SZ)) {
             priv.showOnlineStatus = !(priv.showOnlineStatus ?? true);
-            savePrivateSettings(priv); return;
+            commit(); return;
         }
         if (MouseIn(CB_X, 650, CB_SZ, CB_SZ)) {
             priv.displayMode = priv.displayMode === "date" ? "duration" : "date";
-            savePrivateSettings(priv); return;
+            commit(); return;
         }
         // 震動信息 checkbox（y=765）
         if (MouseIn(CB_X, 765, CB_SZ, CB_SZ)) {

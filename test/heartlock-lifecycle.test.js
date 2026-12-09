@@ -10,13 +10,16 @@ import vm from 'node:vm';
 function runtime() {
     let now = 1000;
     const hooks = {};
+    const pendingRestore = new Set(), restoreFailures = new Map();
     const c = vm.createContext({
         reportError, getLockDraft, repairHeartLockDuplicates() {},
         Date: class extends Date { static now() { return now; } },
         GRAB_WINDOW_MS: 14000, GRAB_COOLDOWN_MS: 120000, MAX_TEXT: 500,
         HEARTLOCK_NAME: 'HeartLock', HSLOCK_NAME: 'HighSecurityPadlock', EXT_KEY: 'AFC_HeartLock',
         DEFAULT_STORAGE: { padlocks: {} }, clone: value => JSON.parse(JSON.stringify(value)),
-        state: { operations: {}, panel: {} }, _pendingRestore: new Set(),
+        state: { operations: {}, panel: {} }, _pendingRestore: pendingRestore, _restoreFailures: restoreFailures, MAX_RESTORE_ATTEMPTS: 3,
+        isRestoreSuspended: gn => pendingRestore.has(gn) || (restoreFailures.get(gn) ?? 0) >= 3,
+        th: key => key, chatLocalNotice() {},
         r132CompleteCraft: value => value, restoreSnapshotCraft: () => false,
         restoreHeartLockMarkers() {}, onHeartLockEvent() {}, emitHeartLockEvent() {},
         ServerAccountUpdate: { QueueData() {} }, ServerPlayerExtensionSettingsSync() {},

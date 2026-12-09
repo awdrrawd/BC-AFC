@@ -99,9 +99,8 @@ export function installHeartLockHooks(registry) {
         // DOM 面板已接管所有 UI，canvas 層不繪製
     });
     hook('InventoryItemMiscHighSecurityPadlockClick', 11, (args, next) => {
-        if (window.DialogFocusSourceItem?.Property?.Name !== HEARTLOCK_NAME) {
-            try { return next(args); } catch (error) { reportError('padlock click (native/other mod)', error, 'error'); return; }
-        }
+        // 非心鎖的點擊原樣交還給 BC / 其他模組，錯誤照原路拋出，不在此攔截。
+        if (window.DialogFocusSourceItem?.Property?.Name !== HEARTLOCK_NAME) return next(args);
         // DOM 面板已接管所有點擊事件
     });
     hook('DialogLeaveFocusItem', 10, (args, next) => {

@@ -102,6 +102,21 @@ function _packPrivate(s) {
     };
 }
 
+// 只解析、不處理：回傳 { value } 或 { error }。try 範圍僅限 JSON.parse 與形狀檢查。
+function _parsePrivate(raw) {
+    try {
+        const value = JSON.parse(raw);
+        if (value && typeof value === 'object' && !Array.isArray(value)) return { value };
+        return { error: new TypeError('AFC 私人設定不是物件') };
+    } catch (error) { return { error }; }
+}
+
+// 原始字串無法解析時的回傳值：權限 fail-closed（不開放任何鎖權限），其餘用預設；
+// unreadable 旗標讓 savePrivateSettings 拒絕以這份預設值覆寫原字串。
+function _unreadablePrivate() {
+    return { ..._unpackPrivate(defaultPrivate()), enableAFCLock: false, enableOwnerLock: false, unreadable: true };
+}
+
 export function getPrivateSettings() {
     if (!Player?.ExtensionSettings) return null;
     const raw = Player.ExtensionSettings.AFC;
@@ -112,20 +127,35 @@ export function getPrivateSettings() {
             ServerPlayerExtensionSettingsSync("AFC");
         return _unpackPrivate(def);
     }
-    try {
-        return _unpackPrivate(JSON.parse(raw));
-    } catch (e) {
-        reportError('解析私人設定失敗', e, 'error');
-        return _unpackPrivate(defaultPrivate());
+    const parsed = _parsePrivate(raw);
+    if (parsed.error) {
+        reportError('解析私人設定失敗（已保留原資料、鎖權限一律關閉）', parsed.error, 'error');
+        return _unreadablePrivate();
     }
+    return _unpackPrivate(parsed.value);
 }
 
+/** 儲存私人設定。回傳是否成功。
+ *  原資料無法解析時拒絕覆寫（保留原字串供修復；初廠設定可明確重置）；
+ *  同步拋錯時還原記憶體內的舊值，避免畫面與實際儲存不一致。 */
 export function savePrivateSettings(settings) {
+    const es = Player?.ExtensionSettings;
+    if (!es) return false;
+    if (settings?.unreadable || (es.AFC && _parsePrivate(es.AFC).error)) {
+        reportError('儲存私人設定', new Error('原資料無法解析，拒絕覆寫'), 'error');
+        return false;
+    }
+    const previous = es.AFC;
     try {
-        Player.ExtensionSettings.AFC = JSON.stringify(_packPrivate(settings));
+        es.AFC = JSON.stringify(_packPrivate(settings));
         if (typeof ServerPlayerExtensionSettingsSync === 'function')
             ServerPlayerExtensionSettingsSync("AFC");
-    } catch (e) { console.error("🐈‍⬛ [AFC] ❌ 儲存私人設定失敗:", e); }
+    } catch (error) {
+        es.AFC = previous;
+        reportError('儲存私人設定失敗', error, 'error');
+        return false;
+    }
+    return true;
 }
 
 export function saveSharedSettings() {

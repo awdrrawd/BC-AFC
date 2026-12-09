@@ -65,5 +65,8 @@
   "craftLockRemove": "Retirer l’objet à l’expiration",
   "craftLockHint": "Enregistrez les réglages dans les onglets du cadenas, puis confirmez la création. La durée commence au verrouillage effectif.",
   "craftLockSave": "Appliquer les réglages",
-  "craftLockCancel": "Annuler"
+  "craftLockCancel": "Annuler",
+  "restoreFailed": "Le {1} sur {0} n'a pas pu être restauré automatiquement après plusieurs essais ; les tentatives sont arrêtées. Consultez la console et contactez le propriétaire du cadenas.",
+  "applySendFailed": "Impossible d'envoyer les réglages du cadenas cœur à {0}. Le cadenas est posé, mais la minuterie et les autres réglages peuvent ne pas s'être appliqués ; rouvrez le panneau du cadenas pour les redéfinir.",
+  "unlockFailed": "Échec du déverrouillage. Le cadenas est toujours verrouillé ; veuillez réessayer."
 }

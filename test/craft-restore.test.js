@@ -7,6 +7,7 @@ import { URL } from 'node:url';
 import { r132CompleteCraft } from '../src/compat/r132-craft.js';
 
 function runtime() {
+    const pendingRestore = new Set(), restoreFailures = new Map();
     const c = vm.createContext({
         reportError, r132CompleteCraft, isProtectionPaused: () => false, isRemovedLock: () => false, recordProtectionConflict: () => true,
         CommonIsObject: v => v !== null && typeof v === 'object' && !Array.isArray(v),
@@ -19,7 +20,9 @@ function runtime() {
         CraftingEffectsDefaultMaximumStack: 4, CraftingEffectsDefaultMaximumEffects: 4,
         clone: v => JSON.parse(JSON.stringify(v)),
         HEARTLOCK_NAME: 'HeartLock', HSLOCK_NAME: 'HighSecurityPadlock',
-        state: { operations: {} }, _pendingRestore: new Set(),
+        state: { operations: {} }, _pendingRestore: pendingRestore, _restoreFailures: restoreFailures, MAX_RESTORE_ATTEMPTS: 3,
+        isRestoreSuspended: gn => pendingRestore.has(gn) || (restoreFailures.get(gn) ?? 0) >= 3,
+        th: key => key, chatLocalNotice() {},
         onHeartLockEvent() {}, log() {}, ensureStorage: () => true, saveAndSync() {},
         ValidationDeleteLock: property => { delete property.LockedBy; delete property.LockMemberNumber; },
         rebaselineCurseIfNeeded() {}, ValidationSanitizeProperties() {}, ValidationSanitizeLock() {},
@@ -149,4 +152,68 @@ test('offline saved owner is restored even when native InventoryLock cannot reso
     c.InventoryLock = (_player, item) => { item.Property = { ...item.Property, LockedBy: 'HighSecurityPadlock' }; };
     c.restoreLockFromConfig('ItemArms', c.cfg);
     assert.equal(c.Player.Appearance[0].Property.LockMemberNumber, 2);
+});
+
+test('InventoryLock throwing is a limited-retry failure, not a missing-dependency pending state', () => {
+    const c = runtime();
+    const notices = []; let attempts = 0;
+    c.reportError = () => {};
+    c.th = (key, ...args) => [key, ...args].join(':');
+    c.chatLocalNotice = message => notices.push(message);
+    c.sendLocalizedAction = () => assert.fail('pendingRestore notice must not be sent for a thrown lock');
+    c.InventoryLock = () => { attempts++; throw new Error('lock exploded'); };
+    for (let i = 1; i <= 2; i++) {
+        assert.equal(c.restoreLockFromConfig('ItemArms', c.cfg), 'failed');
+        assert.equal(c._pendingRestore.size, 0);
+        assert.equal(c.isRestoreSuspended('ItemArms'), false, 'still retried automatically');
+    }
+    assert.deepEqual(notices, []);
+    assert.equal(c.restoreLockFromConfig('ItemArms', c.cfg), 'failed');
+    assert.deepEqual(notices, ['restoreFailed:ItemArms:HeartLock'], 'one notice when giving up');
+    assert.equal(c.isRestoreSuspended('ItemArms'), true);
+    c.checkLockIntegrity(); c.checkLockIntegrity();
+    assert.equal(attempts, 3, 'integrity loop no longer retries once suspended');
+    c._restoreFailures.clear();                       // 重新登入 / 手動清除後可再試
+    c.InventoryLock = (_player, item) => { item.Property = { ...item.Property, LockedBy: 'HighSecurityPadlock', LockMemberNumber: 2 }; };
+    assert.equal(c.restoreLockFromConfig('ItemArms', c.cfg), 'ok');
+    assert.equal(c._restoreFailures.size, 0);
+});
+
+test('a successful restore clears earlier failures; a lock that silently does not apply is still pending', () => {
+    const c = runtime();
+    c.reportError = () => {};
+    c.chatLocalNotice = () => {};
+    const native = c.InventoryLock;
+    c.InventoryLock = () => { throw new Error('once'); };
+    assert.equal(c.restoreLockFromConfig('ItemArms', c.cfg), 'failed');
+    assert.equal(c._restoreFailures.get('ItemArms'), 1);
+    c.InventoryLock = native;
+    assert.equal(c.restoreLockFromConfig('ItemArms', c.cfg), 'ok');
+    assert.equal(c._restoreFailures.has('ItemArms'), false);
+    const d = runtime();
+    d.InventoryLock = () => {};                         // 沒拋錯但鎖沒上 → 沿用「相依物件」暫掛
+    d.sendLocalizedAction = () => {};
+    assert.equal(d.restoreLockFromConfig('ItemArms', d.cfg), 'pending');
+    assert.equal(d._pendingRestore.has('ItemArms'), true);
+    assert.equal(d._restoreFailures.size, 0);
+});
+
+test('convertToHeartLock reports whether the settings were delivered and warns the locker when not', () => {
+    const c = runtime();
+    const notices = []; let itemUpdates = 0; let fail = true;
+    c.reportError = () => {};
+    c.th = (key, ...args) => [key, ...args].join(':');
+    c.chatLocalNotice = message => notices.push(message);
+    c.ServerSend = () => { if (fail) throw new Error('socket closed'); };
+    c.ChatRoomCharacterItemUpdate = () => { itemUpdates++; };
+    c.snapshotItem = () => ({});
+    const target = { MemberNumber: 7, Nickname: 'Pet', IsPlayer: () => false };
+    const lockedItem = () => ({ Property: { LockedBy: 'HighSecurityPadlock' }, Asset: { Name: 'Cuffs', Group: { Name: 'ItemArms' } } });
+    assert.equal(c.convertToHeartLock(target, lockedItem(), 'ItemArms', {}), false);
+    assert.deepEqual(notices, ['applySendFailed:Pet']);
+    assert.equal(itemUpdates, 1, 'the lock itself is still synced');
+    fail = false;
+    assert.equal(c.convertToHeartLock(target, lockedItem(), 'ItemArms', {}), true);
+    assert.equal(notices.length, 1);
+    assert.equal(c.convertToHeartLock(target, { Property: {} }, 'ItemArms', {}), false, 'not a high-security lock');
 });

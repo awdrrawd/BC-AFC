@@ -19,18 +19,22 @@ export function hlTabUnlock(el, ch, gn, cfg) {
     if (!canUnl) { el.appendChild(hlEl('p',`color:${CC.dim};text-align:center;font-size:.95em;margin-top:.5em;user-select:none;`,T('unlockNoRight'))); return; }
     const unlockBtn  = hlBtn(T('unlockConfirm'),false,()=>{ unlockBtn.style.display='none'; confirmRow.style.display='flex'; },`background:${CC.danger};border-color:#FF4444;font-size:1.1em;padding:.5em 2em;`);
     const confirmRow = hlEl('div', 'display:none;gap:.6em;');
+    // 解鎖沒有生效時（拋錯 / 權限或鎖已變更 / 呼叫後仍上鎖）在面板顯示原因，不讓按鈕看起來沒反應。
+    const failEl = hlEl('p', `color:#FF9999;text-align:center;font-size:.95em;user-select:none;display:none;`, T('unlockFailed'));
+    const fail = () => { failEl.style.display = ''; };
     const yesBtn = hlBtn(T('unlockConfirm'),false,()=>{
+        failEl.style.display = 'none';
         try {
             const item = InventoryGet?.(ch, gn);
-            if (!isAllowedToUnlock(ch, cfg) || (cfg.lockId && item?.Property?.HeartLockId !== cfg.lockId)) return;
+            if (!isAllowedToUnlock(ch, cfg) || (cfg.lockId && item?.Property?.HeartLockId !== cfg.lockId)) { fail(); return; }
             InventoryUnlock?.(ch, gn);
-            if (item?.Property?.LockedBy) return;
+            if (item?.Property?.LockedBy) { fail(); return; }
             ChatRoomCharacterUpdate?.(ch);
             try { sendLocalizedAction('hl','unlockDone',[Player.Nickname||Player.Name, ch.Nickname||ch.Name, HEARTLOCK_NAME]); } catch (error) { reportError('unlock: notice', error); }
             emitHeartLockEvent('panel-close'); DialogFocusItem=null;
-        } catch (error) { reportError('unlock: confirm', error, 'error'); }
+        } catch (error) { reportError('unlock: confirm', error, 'error'); fail(); }
     },`background:${CC.danger};border-color:#FF4444;font-size:1.05em;padding:.5em 1.5em;`);
     const noBtn = hlBtn(T('unlockCancel'),false,()=>{ confirmRow.style.display='none'; unlockBtn.style.display=''; },'font-size:1.05em;padding:.5em 1.5em;');
     confirmRow.appendChild(yesBtn); confirmRow.appendChild(noBtn);
-    el.appendChild(unlockBtn); el.appendChild(confirmRow);
+    el.appendChild(unlockBtn); el.appendChild(confirmRow); el.appendChild(failEl);
 }

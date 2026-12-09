@@ -10,9 +10,11 @@ import { HEARTLOCK_NAME, HSLOCK_NAME } from './config.js';
 import { restoreHeartLockMarkers } from '../../compat/r132-heartlock.js';
 import { restoreSnapshotCraft } from './craft.js';
 import { snapshotItem, restoreSnapshotProperty, restoreSnapshotLock, upgradeSnapshotLock } from './snapshot.js';
-import { state, _pendingRestore } from './state.js';
+import { state, _pendingRestore, _restoreFailures, MAX_RESTORE_ATTEMPTS, isRestoreSuspended } from './state.js';
 import { log, clone } from './util.js';
 import { sendLocalizedAction } from '../../i18n/l10n.js';
+import { th } from '../../i18n/i18n.js';
+import { chatLocalNotice } from '../../util/util.js';
 import {
     ensureStorage, getOrCreateConfig, deleteConfig, saveAndSync, isRemovedLock,
 } from './storage.js';
@@ -103,8 +105,11 @@ export function createHeartLockAsset() {
 }
 
 // ── 上鎖轉換 ──
+/** 把剛上好的 HSLOCK 轉成心鎖並把設定交給穿戴者。
+ *  回傳設定是否確實交付（自己身上：已存檔；他人身上：HeartLockApply 已送出）。
+ *  鎖本身已由 BC 套用，交付失敗時仍會同步物品，但會提示掛鎖者設定可能未生效。 */
 export function convertToHeartLock(character, item, groupName, settings = {}) {
-    if (!item?.Property || item.Property.LockedBy !== HSLOCK_NAME || !groupName) return;
+    if (!item?.Property || item.Property.LockedBy !== HSLOCK_NAME || !groupName) return false;
     item.Property.Name = HEARTLOCK_NAME;
     item.Property.LockPickSeed = '8,3,5,10,4,2,6,7,1,9,0,11';
     if (character?.Ownership?.MemberNumber != null && item.Property.LockMemberNumber == null)
@@ -113,15 +118,21 @@ export function convertToHeartLock(character, item, groupName, settings = {}) {
     const assetName = item.Asset?.Name ?? null;
     item.Property.HeartLockId = lockId;
     const now = new Date().toISOString();
+    let delivered = false;
     if (character.IsPlayer()) {
         const cfg = getOrCreateConfig(groupName);
-        if (cfg) { cfg.owner = Player.MemberNumber; cfg.ownerName = Player.Nickname || Player.Name; cfg.lockedAt = now; cfg.lockTs = Date.now(); cfg.assetName = assetName; cfg.lockId = lockId; Object.assign(cfg, settings); cfg._fullSnapshot = snapshotItem(item, groupName); saveAndSync(); }
+        if (cfg) { cfg.owner = Player.MemberNumber; cfg.ownerName = Player.Nickname || Player.Name; cfg.lockedAt = now; cfg.lockTs = Date.now(); cfg.assetName = assetName; cfg.lockId = lockId; Object.assign(cfg, settings); cfg._fullSnapshot = snapshotItem(item, groupName); delivered = saveAndSync(); }
     } else {
         try {
             ServerSend('ChatRoomChat', { Type: 'Hidden', Content: 'HeartLockApply', Target: character.MemberNumber, Dictionary: [{ Tag: 'HeartLockApply', Target: character.MemberNumber, Group: groupName, Owner: Player.MemberNumber, OwnerName: Player.Nickname || Player.Name, LockedAt: now, AssetName: assetName, LockId: lockId, Snapshot: snapshotItem(item, groupName), Settings: settings }] });
-        } catch (error) { reportError('lock: send HeartLockApply', error, 'error'); }
+            delivered = true;
+        } catch (error) {
+            reportError('lock: send HeartLockApply', error, 'error');
+            try { chatLocalNotice(th('applySendFailed', character.Nickname || character.Name)); } catch (noticeError) { reportError('lock: applySendFailed notice', noticeError); }
+        }
     }
     try { if (typeof ChatRoomCharacterItemUpdate === 'function' && groupName) ChatRoomCharacterItemUpdate(character, groupName); } catch (error) { reportError('lock: item update', error); }
+    return delivered;
 }
 
 export function reapplyFromAppearance() {
@@ -227,7 +238,19 @@ function _markPendingRestore(gn) {
     }
 }
 
-// 回傳：'ok' 成功復原 / 'pending' 相依物件未載入暫掛 / 'skip' 不需處理
+// 「上鎖動作本身失敗」：有限次重試（由 checkLockIntegrity 週期觸發），達上限後停止並提示穿戴者一次。
+// 不走 _pendingRestore —— 那代表「相依物件未載入」，提示內容與處置都不同。
+function _recordRestoreFailure(gn, error) {
+    const count = (_restoreFailures.get(gn) ?? 0) + 1;
+    _restoreFailures.set(gn, count);
+    reportError(`lock: InventoryLock ${gn} (${count}/${MAX_RESTORE_ATTEMPTS})`, error, 'error');
+    if (count === MAX_RESTORE_ATTEMPTS) {
+        try { chatLocalNotice(th('restoreFailed', gn, HEARTLOCK_NAME)); } catch (noticeError) { reportError('lock: restoreFailed notice', noticeError); }
+    }
+    return 'failed';
+}
+
+// 回傳：'ok' 成功復原 / 'pending' 相依物件未載入暫掛 / 'failed' 上鎖動作拋錯（有限次重試）/ 'skip' 不需處理
 export function restoreLockFromConfig(gn, cfg, updateUI = true) {
     if (state.operations.recoveryPending || cfg.awaitingSnapshot || isProtectionPaused()) return 'skip';
     let item = InventoryGet?.(Player, gn);
@@ -273,10 +296,11 @@ export function restoreLockFromConfig(gn, cfg, updateUI = true) {
         if (snapshot.property) delete item.Craft;
     }
     restoreSnapshotCraft(item, cfg._fullSnapshot);
-    try {
-        const hsAsset = AssetGet?.('Female3DCG', 'ItemMisc', HSLOCK_NAME);
-        if (hsAsset) InventoryLock?.(Player, item, { Asset: hsAsset }, cfg.owner, false);
-    } catch (error) { reportError(`lock: InventoryLock ${gn}`, error, 'error'); }
+    const hsAsset = AssetGet?.('Female3DCG', 'ItemMisc', HSLOCK_NAME);
+    if (hsAsset) {
+        try { InventoryLock?.(Player, item, { Asset: hsAsset }, cfg.owner, false); }
+        catch (error) { return _recordRestoreFailure(gn, error); }
+    }
     if (item.Property?.LockedBy !== HSLOCK_NAME) { _markPendingRestore(gn); return 'pending'; }
     if (restoreEquipment) restoreSnapshotLock(item, snapshot, cfg);
     if (!item.Property) item.Property = {};
@@ -290,6 +314,7 @@ export function restoreLockFromConfig(gn, cfg, updateUI = true) {
     if (cfg.lockId) item.Property.HeartLockId = cfg.lockId;
     try { ValidationSanitizeProperties?.(Player, item); ValidationSanitizeLock?.(Player, item); } catch (error) { reportError('lock: sanitize restored item', error); }
     _pendingRestore.delete(gn);   // 復原成功 → 解除暫掛
+    _restoreFailures.delete(gn);
     // 該部位同時有 BCX 屬性詛咒時 → 重新蓋章其基準，避免 BCX 判為改動而洗版
     try { rebaselineCurseIfNeeded(gn); } catch (error) { reportError('lock: BCX rebaseline', error); }
     if (updateUI) {
@@ -320,7 +345,7 @@ export function checkLockIntegrity() {
     if (state.operations.unlocking) return;
     const padlocks = Player.HeartLock?.padlocks ?? {};
     const hasConflict = Object.entries(padlocks).some(([gn, cfg]) => {
-        if (cfg.awaitingSnapshot || _pendingRestore.has(gn)) return false;
+        if (cfg.awaitingSnapshot || isRestoreSuspended(gn)) return false;
         const item = InventoryGet?.(Player, gn);
         return !item || (cfg.assetName && item.Asset?.Name !== cfg.assetName)
             || item.Property?.LockedBy !== HSLOCK_NAME || item.Property?.Name !== HEARTLOCK_NAME
@@ -332,7 +357,7 @@ export function checkLockIntegrity() {
         if (!cfg || cfg.awaitingSnapshot) continue;
         const item = InventoryGet?.(Player, gn);
         if (!item) {
-            if (!_pendingRestore.has(gn)) restoreLockFromConfig(gn, cfg);
+            if (!isRestoreSuspended(gn)) restoreLockFromConfig(gn, cfg);
             continue;
         }
         // asset 被替換也算違規（交由 restoreLockFromConfig 移除入侵物品並重穿原物品）
@@ -341,7 +366,7 @@ export function checkLockIntegrity() {
         const badName     = item.Property?.Name     !== HEARTLOCK_NAME;
         const badLockId   = cfg.lockId && item.Property?.HeartLockId !== cfg.lockId;
         if (badAsset || badLockedBy || badName || badLockId) {
-            if (!_pendingRestore.has(gn)) restoreLockFromConfig(gn, cfg);
+            if (!isRestoreSuspended(gn)) restoreLockFromConfig(gn, cfg);
         }
         else if (cfg.lockId && Number(cfg.owner) === Number(item.Property?.LockMemberNumber)
             && restoreSnapshotCraft(item, cfg._fullSnapshot)) {
@@ -368,7 +393,7 @@ export function cleanupFakeLocks() {
         // 真的鎖著 → 非假鎖，交由 config 端（checkLockIntegrity/sync）處理
         if (item.Property.LockedBy === HSLOCK_NAME) return;
         const gn = item.Asset?.Group?.Name;
-        if (!gn || _pendingRestore.has(gn)) return;
+        if (!gn || isRestoreSuspended(gn)) return;
         const cfg = padlocks[gn];
         if (cfg) {
             // 有設定 → 應該是鎖著的 → 還原成真鎖
@@ -390,7 +415,7 @@ export function reconcileProtection(sourceMember, group) {
     if (!ensureStorage() || state.operations.recoveryPending || state.operations.unlocking) return;
     const broken = [];
     for (const [gn, cfg] of Object.entries(Player.HeartLock.padlocks ?? {})) {
-        if ((group && gn !== group) || cfg.awaitingSnapshot || _pendingRestore.has(gn)) continue;
+        if ((group && gn !== group) || cfg.awaitingSnapshot || isRestoreSuspended(gn)) continue;
         const item = InventoryGet?.(Player, gn);
         const intact = item?.Property?.LockedBy === HSLOCK_NAME && item.Property.Name === HEARTLOCK_NAME
             && (!cfg.assetName || item.Asset.Name === cfg.assetName)

@@ -14,7 +14,7 @@ import { ensureStorage, reconcileHLStorage, saveAndSync, restoreStorageWithConse
 import { startVibeTimer } from './vibe.js';
 import { startTimerCheck } from './timer.js';
 import { removeHLPanel } from '../../ui/heartlock/panel.js';
-import { _pendingRestore } from './state.js';
+import { _pendingRestore, _restoreFailures } from './state.js';
 
 let disposeHooks = null;
 let initializationGeneration = 0;
@@ -29,18 +29,20 @@ export async function initHeartLock(hookRegistry) {
     //  與 ensureAfcI18n()（執行期 fetch Translation/hl/<LANG>.json）一併註冊，這裡不再重複註冊。
 
     // AFC 核心已確認登入，這裡只等待遊戲資源就緒
-    await waitFor(() =>
+    const assetsReady = await waitFor(() =>
                   !!window.AssetFemale3DCG &&
                   !!AssetGroupGet?.('Female3DCG', 'ItemMisc')
-                 );
-
+                 , 60000);
     if (!active()) return;
+    if (!assetsReady) throw new Error('Heart Lock: game assets not ready (timed out)');
     createHeartLockAsset();
     const scopedHooks = hookRegistry.scope();
     disposeHooks = () => scopedHooks.dispose();
     installHeartLockHooks(scopedHooks);
-    await waitFor(() => window.Player?.ExtensionSettings !== undefined, 30000);
-    if (!active() || !ensureStorage()) return;
+    const settingsReady = await waitFor(() => window.Player?.ExtensionSettings !== undefined, 30000);
+    if (!active()) return;
+    if (!settingsReady) throw new Error('Heart Lock: ExtensionSettings not ready (timed out)');
+    if (!ensureStorage()) return;
     installCraftingHeartLock(scopedHooks);
     await reconcileHLStorage();
     if (!active()) return;
@@ -84,6 +86,7 @@ export function cleanupHeartLock() {
     state.timers.integrity = null;
     state.vibe.cycle = 0;
     _pendingRestore.clear();
+    _restoreFailures.clear();
     resetProtection();
     removeHLPanel();
     state.lifecycle.initialized = false;

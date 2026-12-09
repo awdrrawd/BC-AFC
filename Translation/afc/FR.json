@@ -105,5 +105,7 @@
   "profilePage": "{0}/{1}",
   "loverLimit": "La limite est de {0} partenaires étendus, demandes envoyées en attente comprises.",
   "targetLoverLimit": "{0} a atteint la limite de {1} partenaires étendus.",
-  "neverRecorded": "Jamais enregistré"
+  "neverRecorded": "Jamais enregistré",
+  "settingsSaveFailed": "🐈‍⬛ [AFC] Impossible d'enregistrer les paramètres ; la modification n'a pas été appliquée et les données existantes sont intactes. Consultez la console du navigateur.",
+  "factoryFailed": "🐈‍⬛ [AFC] La réinitialisation n'a pas abouti (étapes en échec : {0}). Des données peuvent subsister ; consultez la console puis réessayez."
 }

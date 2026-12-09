@@ -22,9 +22,9 @@ test('legacy backup reads are account scoped and never use browser storage', () 
     assert.equal(c.readBackupLovers().length, 0);
 });
 
-function settings(Player) {
+function settings(Player, extra = {}) {
     const c = run('../src/core/settings.js', { Player, MOD_VERSION: 'test', setLastKnownLoverCount() {},
-        ServerPlayerExtensionSettingsSync() {}, ServerAccountUpdate: { QueueData() {} },
+        ServerPlayerExtensionSettingsSync() {}, ServerAccountUpdate: { QueueData() {} }, reportError() {}, ...extra,
     });
     return { c };
 }
@@ -37,7 +37,7 @@ function locks(current, backup, accept) {
     const events = [];
     const c = run('../src/features/heartlock/storage.js', { Player,
         window: { Player }, confirmInAFC: async () => { questions++; return accept; },
-        getLockDraft, restoreHeartLockMarkers() {}, _pendingRestore: new Set(), state: { operations: {} },
+        getLockDraft, restoreHeartLockMarkers() {}, _pendingRestore: new Set(), _restoreFailures: new Map(), state: { operations: {} },
         DEFAULT_STORAGE: { padlocks: {}, updatedAt: 0 }, HSLOCK_NAME: 'HighSecurityPadlock', EXT_KEY: 'AFC_HeartLock',
         clone: structuredClone, T: key => key, emitHeartLockEvent: event => events.push(event),
         ServerPlayerExtensionSettingsSync() {}, ServerAccountUpdate: { QueueData() {} },
@@ -211,4 +211,95 @@ test('getSharedSettings never returns another account\'s data and warns once', a
     assert.equal(c.initializeSharedSettings(), null);                         // 不覆寫
     assert.equal(player.ExtensionSettings.AFC_Data.memberNumber, 2);
     assert.equal(warnings.length, 1);
+});
+
+test('unreadable private settings fail closed, keep the original string and refuse to be overwritten', () => {
+    for (const raw of ['{not json', 'null', '[1,2]']) {
+        const synced = [];
+        const player = { MemberNumber: 1, ExtensionSettings: { AFC: raw }, OnlineSharedSettings: {} };
+        const { c } = settings(player);
+        c.ServerPlayerExtensionSettingsSync = key => synced.push(key);
+        const priv = c.getPrivateSettings();
+        assert.equal(priv.unreadable, true, raw);
+        assert.equal(priv.enableAFCLock, false, 'lock permissions are fail-closed');
+        assert.equal(priv.enableOwnerLock, false);
+        c.initializeSharedSettings();
+        c.syncLockPermsToShared(priv);
+        assert.deepEqual({ ...player.ExtensionSettings.AFC_Data.lockPerms }, { enableAFCLock: false, enableOwnerLock: false });
+        synced.length = 0;
+        assert.equal(c.savePrivateSettings(priv), false);
+        assert.equal(c.savePrivateSettings({ ...priv, unreadable: undefined }), false, 'raw is re-checked, not just the flag');
+        assert.equal(player.ExtensionSettings.AFC, raw, 'original string preserved');
+        assert.deepEqual(synced, []);
+    }
+});
+
+test('savePrivateSettings reports success and restores the old value when the sync throws', () => {
+    const player = { MemberNumber: 1, ExtensionSettings: {}, OnlineSharedSettings: {} };
+    const { c } = settings(player);
+    const priv = c.getPrivateSettings();           // 首次讀取會建立預設值
+    assert.equal(priv.unreadable, undefined);
+    assert.equal(priv.enableAFCLock, true);
+    priv.displayMode = 'date';
+    assert.equal(c.savePrivateSettings(priv), true);
+    assert.equal(c.getPrivateSettings().displayMode, 'date');
+    const saved = player.ExtensionSettings.AFC;
+    c.ServerPlayerExtensionSettingsSync = () => { throw new Error('offline'); };
+    priv.displayMode = 'duration';
+    assert.equal(c.savePrivateSettings(priv), false);
+    assert.equal(player.ExtensionSettings.AFC, saved, 'memory stays consistent with what was persisted');
+    assert.equal(c.getPrivateSettings().displayMode, 'date');
+});
+
+test('saveAndSync does not publish or announce state that failed to persist', () => {
+    const r = locks({ updatedAt: 1, padlocks: { ItemArms: { owner: 2, lockId: 'a' } } }, null, true);
+    r.c.reportError = () => {};
+    assert.equal(r.c.saveAndSync(), true);
+    assert.deepEqual(r.events, ['storage-saved']);
+    const published = JSON.stringify(r.Player.OnlineSharedSettings.AFC_HeartLock);
+    r.Player.HeartLock.padlocks.ItemArms.owner = 9;
+    r.c.ServerPlayerExtensionSettingsSync = () => { throw new Error('offline'); };
+    assert.equal(r.c.saveAndSync(), false);
+    assert.equal(JSON.stringify(r.Player.OnlineSharedSettings.AFC_HeartLock), published, 'public summary unchanged');
+    assert.deepEqual(r.events, ['storage-saved'], 'no second storage-saved event');
+});
+
+function factory({ failClear = false, failShared = false } = {}) {
+    const calls = [], toasts = [], notices = [];
+    const Player = { MemberNumber: 1, ExtensionSettings: { AFC_Data: { lovers: [{ memberNumber: 2 }] }, AFC_LoverBackup: {}, AFC: 'old' },
+        OnlineSharedSettings: { AFC: {} } };
+    const c = run('../src/core/storage.js', { Player, BEEP: { BREAKUP: 'breakup' }, reportError() {}, console: { warn() {}, error() {}, log() {} },
+        setLastKnownLoverCount: n => calls.push(['count', n]),
+        getSharedSettings: () => Player.ExtensionSettings.AFC_Data ?? null,
+        initializeSharedSettings: () => { calls.push(['init']); Player.ExtensionSettings.AFC_Data = { lovers: [] }; return Player.ExtensionSettings.AFC_Data; },
+        saveSharedSettings: () => calls.push(['saveShared']),
+        defaultPrivate: () => ({ v: 'x' }),
+        sendBeep: (member, type) => calls.push(['beep', member, type]),
+        clearAllLocks: () => { if (failClear) throw new Error('clear failed'); calls.push(['clearLocks']); },
+        t: (key, ...args) => [key, ...args].join(':'),
+        toast: msg => toasts.push(msg), chatLocalNotice: msg => notices.push(msg),
+        ServerPlayerExtensionSettingsSync: key => calls.push(['sync', key]),
+        ServerAccountUpdate: { QueueData: () => { if (failShared) throw new Error('queue failed'); calls.push(['queue']); } },
+    });
+    return { c, calls, toasts, notices, Player };
+}
+
+test('factoryReset runs every step, rebuilds shared data and reports success', () => {
+    const r = factory();
+    assert.equal(r.c.factoryReset(), true);
+    assert.deepEqual(r.calls.find(call => call[0] === 'beep'), ['beep', 2, 'breakup']);
+    assert.ok(r.calls.some(call => call[0] === 'clearLocks'));
+    assert.ok(r.calls.some(call => call[0] === 'init'), 'AFC_Data is recreated (getSharedSettings alone never creates it)');
+    assert.deepEqual(r.Player.ExtensionSettings.AFC_Data, { lovers: [] });
+    assert.deepEqual(r.toasts, ['factoryDone']);
+});
+
+test('factoryReset keeps going after a failed step and tells the user which step failed', () => {
+    for (const [options, step] of [[{ failClear: true }, 'clear-locks'], [{ failShared: true }, 'sync-shared']]) {
+        const r = factory(options);
+        assert.equal(r.c.factoryReset(), false);
+        assert.ok(r.calls.some(call => call[0] === 'init'), 'later steps still ran');
+        assert.deepEqual(r.toasts, [`factoryFailed:${step}`]);
+        assert.deepEqual(r.notices, [], 'no success notice');
+    }
 });

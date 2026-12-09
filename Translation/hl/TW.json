@@ -65,5 +65,8 @@
   "craftLockRemove": "到期時一併移除道具",
   "craftLockHint": "在心鎖分頁保存設定，再按製作畫面的確認按鈕保存製作品。計時表示使用後的鎖定時長，從實際上鎖開始。",
   "craftLockSave": "套用鎖設定",
-  "craftLockCancel": "取消"
+  "craftLockCancel": "取消",
+  "restoreFailed": "{0}部位的{1}多次自動復原失敗，已停止重試。請查看 Console 並聯繫鎖主。",
+  "applySendFailed": "無法將心鎖設定傳送給 {0}：鎖已上，但計時等設定可能未生效，請開啟鎖面板重新設定。",
+  "unlockFailed": "解鎖失敗，鎖仍保持上鎖，請再試一次。"
 }
