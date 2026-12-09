@@ -65,5 +65,8 @@
   "craftLockRemove": "到期时一并移除道具",
   "craftLockHint": "在心锁分页保存设置，再按制作画面的确认按钮保存制作品。计时表示使用后的锁定时长，从实际上锁开始。",
   "craftLockSave": "应用锁设置",
-  "craftLockCancel": "取消"
+  "craftLockCancel": "取消",
+  "restoreFailed": "{0}部位的{1}多次自动恢复失败，已停止重试。请查看控制台并联系锁主。",
+  "applySendFailed": "无法将心锁设置发送给 {0}：锁已上，但计时等设置可能未生效，请打开锁面板重新设置。",
+  "unlockFailed": "解锁失败，锁仍处于上锁状态，请再试一次。"
 }

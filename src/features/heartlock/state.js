@@ -29,3 +29,13 @@ export const state = {
 
 // 因相依物件（如 Echo 拘束）尚未載入而無法復原的部位 → 暫掛，下次登入/刷新再試
 export const _pendingRestore = new Set();
+
+// InventoryLock 等「上鎖動作本身拋錯」的復原失敗次數（部位 → 次數）。
+// 與 _pendingRestore 分開：那是「相依物件未載入」，這是「動作失敗」，提示與處置不同。
+export const _restoreFailures = new Map();
+export const MAX_RESTORE_ATTEMPTS = 3;
+
+/** 該部位是否已暫停自動復原（相依物件未載入，或復原失敗達上限）。 */
+export function isRestoreSuspended(gn) {
+    return _pendingRestore.has(gn) || (_restoreFailures.get(gn) ?? 0) >= MAX_RESTORE_ATTEMPTS;
+}

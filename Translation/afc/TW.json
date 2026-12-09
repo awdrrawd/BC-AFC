@@ -105,5 +105,7 @@
   "profilePage": "{0}/{1}",
   "loverLimit": "拓展戀人上限為 {0} 人（包含等待回覆的申請）。",
   "targetLoverLimit": "{0} 的拓展戀人已達 {1} 人上限。",
-  "neverRecorded": "從未記錄"
+  "neverRecorded": "從未記錄",
+  "settingsSaveFailed": "🐈‍⬛ [AFC] 設定儲存失敗，變更未套用，已保留原有資料。請查看瀏覽器 Console。",
+  "factoryFailed": "🐈‍⬛ [AFC] 初廠設定未完全完成（失敗步驟：{0}），部分資料可能殘留。請查看 Console 後重試。"
 }

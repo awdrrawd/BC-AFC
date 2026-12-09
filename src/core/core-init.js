@@ -88,7 +88,7 @@ export async function initialize() {
             if (Player !== account || generation !== sessionGeneration || !hookRegistry) return;
             const priv = getPrivateSettings();
             if (priv) syncLockPermsToShared(priv);
-            initHeartLock(hookRegistry).catch(console.error);
+            startHeartLock(hookRegistry);
         });
         return result;
     });
@@ -101,8 +101,13 @@ export async function initialize() {
     if (!completeInit()) return;
 
     // 啟動 Heart Lock（bundle 內模組，共用 AFC 的 modApi）
+    await startHeartLock(hookRegistry);
+}
+
+// 首次啟動與重新登入共用：啟動失敗一律清理半成品（hooks、計時器），避免殘留。
+async function startHeartLock(registry) {
     try {
-        await initHeartLock(hookRegistry);
+        await initHeartLock(registry);
     } catch (e) {
         cleanupHeartLock();
         console.error("🐈‍⬛ [AFC] ❌ Heart Lock 啟動失敗:", e);

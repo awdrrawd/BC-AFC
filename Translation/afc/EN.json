@@ -105,5 +105,7 @@
   "profilePage": "{0}/{1}",
   "loverLimit": "The extended lover limit is {0}, including pending outgoing requests.",
   "targetLoverLimit": "{0} has reached the limit of {1} extended lovers.",
-  "neverRecorded": "Never recorded"
+  "neverRecorded": "Never recorded",
+  "settingsSaveFailed": "🐈‍⬛ [AFC] Could not save settings, so the change was not applied. Your stored data was left untouched. Please check the browser console.",
+  "factoryFailed": "🐈‍⬛ [AFC] Factory reset did not finish (failed steps: {0}). Some data may remain; check the console and try again."
 }

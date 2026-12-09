@@ -105,5 +105,7 @@
   "profilePage": "{0}/{1}",
   "loverLimit": "Das Limit beträgt {0} erweiterte Partner, einschließlich ausstehender gesendeter Anfragen.",
   "targetLoverLimit": "{0} hat das Limit von {1} erweiterten Partnern erreicht.",
-  "neverRecorded": "Nie erfasst"
+  "neverRecorded": "Nie erfasst",
+  "settingsSaveFailed": "🐈‍⬛ [AFC] Einstellungen konnten nicht gespeichert werden; die Änderung wurde nicht übernommen. Die vorhandenen Daten blieben unverändert. Bitte die Browser-Konsole prüfen.",
+  "factoryFailed": "🐈‍⬛ [AFC] Das Zurücksetzen wurde nicht vollständig abgeschlossen (fehlgeschlagene Schritte: {0}). Es können Daten übrig sein; Konsole prüfen und erneut versuchen."
 }
