@@ -1,6 +1,6 @@
 # BC R132 / R134 / BCX 相容處理
 
-依 R132Beta3 原始碼調整，分支 `fix/r132`；R134 的屬性驗證見第 9 節（分支 `fix/r134`，依 R134 鏡像原始碼，changelog 記錄到 #6974 / `5169f4a`）。這份文件描述**目前的相容機制與限制**；各項是否已在實際伺服器通過，見 [verification.md](verification.md)。BC 改版後函式是否仍存在由每週的 `bc-compat` 工作流程檢查（見 [GitHub-Automation.md](GitHub-Automation.md)）。
+依 R132Beta3 原始碼調整；R134 的屬性驗證見第 9 節（依 R134 鏡像原始碼，changelog 記錄到 #6974 / `5169f4a`）。這份文件描述**目前的相容機制與限制**；各項是否已在實際伺服器通過，見 [verification.md](verification.md)。BC 改版後函式是否仍存在由每週的 `bc-compat` 工作流程檢查（見 [GitHub-Automation.md](GitHub-Automation.md)）。
 
 ## 相容模組
 
@@ -44,7 +44,7 @@ R132 將穿戴中的 Craft 改為精簡資料（#6561），#6653 補上 `Invento
 ### 5. 衝突冷卻與合法移除
 完整角色、單一角色、單件物品同步與定時完整性檢查共用滑動視窗：**14 秒內第 4 次衝突，暫停自動復原 120 秒**（`GRAB_WINDOW_MS` / `GRAB_COOLDOWN_MS`）。同批多個部位只算一次；登出與換帳號重設；冷卻期間合法移除仍會清理資料。
 
-解除成功才刪設定（含快照、拒絕復原、復原選擇、待復原狀態），並保留已移除 lockId 阻擋延遲的舊訊息。**同步重建物品時的暫時移除不是合法解鎖**；外觀重讀與震動計時器不得因物品短暫消失而刪設定。
+合法解除後的資料清理與 `removedLocks` 規則見 [Storage.md](Storage.md#心鎖資料樹)。**同步重建物品時的暫時移除不是合法解鎖**；外觀重讀與震動計時器不得因物品短暫消失而刪設定。
 
 ### 6. 原生替換與重複部位
 原生 `CharacterAppearanceSetItem` 會先移除再 append 新物品。若 AFC 阻擋移除步驟，同一 group 會出現重複物品，導致 `DirectedGraph` 報 `componentGraph.adjacencyList[v] is not iterable`。

@@ -29,7 +29,10 @@
 
 | 指令 | 作用 |
 |---|---|
-| `npm run check` | lint + 測試 + 孤兒模組檢查（與 CI 相同的快速部分） |
+| `npm run check` | lint + 測試 + 孤兒模組檢查（CI 的快速部分；CI 另跑 `check:i18n`、`build`、`check:assets`） |
+| `npm run check:i18n` | 驗證 `src/i18n/engine.js` 與 `scripts/i18n-source.json` 記錄的 SHA256 一致（離線，不下載） |
+| `npm run sync:i18n` | 從共用來源下載最新 i18n 引擎並更新副本與 SHA256（一般透過 `sync-i18n.yml` 手動觸發） |
+| `npm run check:assets` | 需先 `build`：檢查七語系鍵一致、值皆為字串，以及 `dist/` 內的字庫與圖片和來源相同 |
 | `npm run check:orphans` | 找出沒有任何檔案 import 的 `src/` 模組（刪功能後的殘留） |
 | `npm run check:bc -- <BC 原始碼目錄>` | 本機對一份 BC 原始碼做相容性檢查 |
 | `npm run setup-hooks` | **選用**：啟用提交前檢查（`.githooks/pre-commit` 會跑 `npm run check`）。停用：`git config --unset core.hooksPath` |

@@ -10,7 +10,7 @@
 | `hooks/` | BC 掛鉤、registry、生命週期；`hooks/heartlock/` 負責 Craft、移除保護、圖示與高潮事件 |
 | `features/relationships/` | 戀人模型、申請、階段、分手、對帳、恢復 |
 | `features/heartlock/` | 鎖、權限、快照、保存、冷卻、計時、震動、防脫逃；`crafting/` 放 Craft 範本 |
-| `net/` | Hidden 訊息、可靠傳輸、AccountBeep、在線狀態、房名、LIKOSHARE 同步 |
+| `net/` | Hidden 訊息路由、可靠傳輸、AccountBeep、在線狀態、房名、心鎖房內訊息（`HeartLock::*`） |
 | `ui/` | Profile、設定頁、申請介面；`ui/heartlock/` 放共用面板（`tabs/`）與 Craft 編輯入口 |
 | `compat/` | R132／R134 與 BCX 相容（見 [r132-compatibility.md](r132-compatibility.md)） |
 | `i18n/` | 共用翻譯引擎、聊天翻譯封裝、離線 fallback |
@@ -26,7 +26,8 @@ src/
 ├── core/  hooks/  features/  ui/  net/  compat/  i18n/  util/
 Translation/{afc,hl}/          七語系字庫來源（保留公開 URL）
 Images/                        圖片來源，build 時複製到 public/
-scripts/                       copy-assets、check-assets、check-orphans、check-bc-compat
+scripts/                       copy-assets、check-assets、check-orphans、check-bc-compat、bc-compat-issue、sync-i18n（來源記錄於 i18n-source.json）
+loader.user.js / loader.local.user.js   正式與本機開發用 userscript 載入器
 test/                          回歸測試（fixtures/ 保存 BC 原生函式摘錄與 SHA256）
 docs/                          本文件
 dist/                          發佈產物（CI 部署至 Pages）
@@ -102,5 +103,5 @@ bcModSdk：**數字大者先跑、外層**；不呼叫 `next()` 即短路整條�
 5. **訊息 1 對 1**：`AFC::Beep` 與 `HeartLock*` 皆帶頂層 `Target`；私密細節（note、計時、震動）只在開啟面板時以 `HeartLockRequest{Group}` 請求，穿戴者驗證請求者是掛鎖者或授權關係後，只回給請求者。
 6. **公開資料只是副本**：`OnlineSharedSettings` 不反向覆蓋 `ExtensionSettings` 主資料；他人身上的鎖以 `OnlineSharedSettings.AFC_HeartLock` 的公開摘要（存在與否、lockId）為權威。
 7. **Hook 一律走 registry**，可整批釋放；`ChatRoomMessage` 只有一個中央 hook 派送。
-8. **新增文字同步七語系**與離線 fallback，不在 UI 硬編碼「共」「天」等單位；`npm run check:assets` 檢查鍵與佔位符一致。
-9. **每次改動後**：`npm run check`、`npm run build`、`npm run check:assets`。BC 改版後跑 `check:bc`（只檢查函式存在，不檢查簽名，簽名變更須對照 BC CHANGELOG）。
+8. **新增文字同步七語系**與離線 fallback，不在 UI 硬編碼「共」「天」等單位；`npm run check:assets` 檢查各語系鍵一致，`npm test`（`translations.test.js`）檢查佔位符一致。
+9. **每次改動後**：`npm run check`、`npm run build`、`npm run check:assets`（CI 另跑 `npm run check:i18n`）。BC 改版後跑 `check:bc`（只檢查函式存在，不檢查簽名，簽名變更須對照 BC CHANGELOG）。

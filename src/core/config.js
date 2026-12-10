@@ -5,7 +5,7 @@
 // ════════════════════════════════════════
 
 export const MOD_NAME    = "AbundantiaFlorumChromatica";
-export const MOD_VERSION = (typeof __AFC_VERSION__ !== 'undefined' && __AFC_VERSION__) || "0.7.1";
+export const MOD_VERSION = (typeof __AFC_VERSION__ !== 'undefined' && __AFC_VERSION__) || "0.0.0-dev";
 export const AFC_BEEP_TYPE = "AFC::Beep";
 // AccountBeep 跨房通道（vanilla BC 對非空/非 Leash 的 BeepType 靜默忽略 → 不彈通知）
 export const AFC_AB_TYPE   = "afcBeep";

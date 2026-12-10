@@ -79,7 +79,7 @@ Private room names are shared with online lovers via AccountBeep and exposed thr
 import(`https://awdrrawd.github.io/BC-AFC/assets/main.js?v=${Date.now()}`);
 ```
 
-相依：[bcModSdk](https://github.com/Jomshir98/bondage-club-mod-sdk)（自動載入）。
+相依：[bcModSdk](https://github.com/Jomshir98/bondage-club-mod-sdk)。Tampermonkey／Violentmonkey 的 loader 以 `@require` 載入；用瀏覽器控制台載入時不會附帶，需頁面上已有 bcModSdk（AFC 會一直等待它出現）。
 
 ---
 
@@ -117,11 +117,14 @@ BC **偏好設定 → EL Settings（拓展戀人設定）**：
 npm install
 npm run dev        # build --watch + preview :5175，搭配 loader.local.user.js
 npm run build      # 輸出 dist/（先複製 Images/ 到 public/）
-npm run check      # lint + test + 孤兒模組檢查（與 CI 相同的快速部分）
+npm run check      # lint + test + 孤兒模組檢查（CI 另外跑 check:i18n、build、check:assets）
+npm run check:i18n # 共用 i18n 引擎副本是否被手改（離線驗證 SHA256）
 npm run check:assets
 npm run check:bc -- <BC 原始碼目錄>   # 檢查被 hook 的 BC 函式是否仍存在
 npm run setup-hooks                   # 選用：啟用 pre-commit 檢查
 ```
+
+CI 使用 Node.js 24；Windows 可直接執行 `run_dev.bat` 開啟開發伺服器。
 
 本地開發：安裝 `loader.local.user.js`（讀 `http://localhost:5175/assets/main.js`），執行 `npm run dev` 後重整 BC。  
 注意：`dist/assets/main.js`（入口）與 `app.js`（應用本體）必須一起發佈。
