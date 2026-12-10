@@ -24,6 +24,20 @@
 - [ ] 使用製作品時權限再驗證、實體鎖建立、快照保存
 - [ ] 實機重現「同款物品、鎖完整、Craft 消失」並確認補回
 
+## 錯誤處理
+錯誤統一經 `src/util/report.js` 的 `reportError` 回報（Console 前綴 `🐈‍⬛ [AFC]`）。
+
+- [ ] **正常遊玩無新警告**：Console 沒有新的 `🐈‍⬛ [AFC]` 警告；出現者代表原本就在發生、但被隱藏的錯誤
+- [ ] **心鎖復原失敗**（`restoreLockFromConfig`）：讓 `InventoryLock` 拋錯，最多重試 3 次，第 3 次後只出現一次「復原失敗」本地提示；不再出現「相依物件未載入」的誤導提示；重新登入後恢復嘗試
+- [ ] **私人設定損毀**（`getPrivateSettings`）：把 `Player.ExtensionSettings.AFC` 改成非法 JSON 後重新登入，鎖權限（公開的 `lockPerms`）為關閉；在設定頁切換任何選項會出現「儲存失敗」提示且原字串不變；出廠重置可回到正常
+- [ ] **掛鎖設定送出失敗**（`convertToHeartLock`）：對他人上心鎖時讓 `ServerSend` 失敗，掛鎖者收到「設定可能未生效」提示，鎖本身仍在，可開面板重新設定
+- [ ] **存檔失敗**（`saveAndSync`）：讓 `ServerPlayerExtensionSettingsSync` 失敗，不更新公開摘要、不觸發 `storage-saved`；恢復後下一次存檔正常發布
+- [ ] **設定頁儲存失敗**（`savePrivateSettings`）：失敗時顯示提示，且畫面上的選項不會停在「已變更」
+- [ ] **出廠重置**（`factoryReset`）：正常時戀人與鎖清空，`AFC_Data` 重新建立並同步，重新整理後仍是空的；任一步驟失敗時顯示該步驟的提示，其餘步驟照常執行
+- [ ] **解鎖分頁**（`tabs/unlock.js`）：解鎖失敗（拋錯、權限或鎖已變更、呼叫後仍上鎖）時面板顯示失敗訊息，可再按一次
+- [ ] **非心鎖的 padlock 點擊**：操作原生高安全鎖時行為與未安裝插件相同；其他模組在此拋出的錯誤不再被攔下
+- [ ] **啟動逾時**（`waitFor`）：遊戲資源或 `ExtensionSettings` 長時間未就緒時，Heart Lock 啟動失敗並清理（Console 有 `Heart Lock 啟動失敗`），不再無限等待；重新登入路徑行為相同
+
 ## 版本與環境
 - [ ] 對目標 BC 版本設定 `BC_REPO_URL` / `BC_REF`，手動跑一次 `bc-compat` 工作流程
 

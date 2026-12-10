@@ -126,4 +126,4 @@ I18N.loadLangs('myplugin', {
 }, currentLang);
 ```
 
-> `src/i18n/engine.js` 是 canonical `BC_i18n.js` 的部署副本；唯一來源為主 repo 的 `Plugins/expand/BC_i18n.js`，更新時必須以原檔完整覆蓋，不在 AFC 內單獨修改。
+> `src/i18n/engine.js` 是 canonical `BC_i18n.js` 的部署副本；唯一來源為 `liko-Plugin-Repository` 的 `Plugins/expand/BC_i18n.js`（網址與 SHA256 記錄在 `scripts/i18n-source.json`）。更新時必須以原檔完整覆蓋（`npm run sync:i18n` 或 `sync-i18n.yml`），不在 AFC 內單獨修改；`npm run check:i18n` 會檢查副本是否被手改。

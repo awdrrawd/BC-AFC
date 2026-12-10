@@ -278,7 +278,8 @@
     };
     const LANG_NAMES = Object.fromEntries(LANGUAGE_CATALOG.map(([code, name]) => [code, `${code} · ${name}`]));
     const LANG_ORDER = new Map(LANGUAGE_CATALOG.map(([code], index) => [code, index]));
-    const state = { namespace: 'FCM', files: [], data: {}, dirty: new Set(), page: 1 };
+    // data 與各 key 的語言表一律用無原型物件：遠端字庫可含 __proto__ 等鍵，一般物件會污染 Object.prototype。
+    const state = { namespace: 'FCM', files: [], data: Object.create(null), dirty: new Set(), page: 1 };
     const $ = id => document.getElementById(id);
     const els = {
       repoUrl: $('repoUrl'), loadBtn: $('loadBtn'), projectSelect: $('projectSelect'), status: $('status'),
@@ -399,13 +400,13 @@
         const parsed = settled.filter(x => x.status === 'fulfilled').map(x => x.value).filter(Boolean);
         const failed = settled.length - parsed.length;
         if (!parsed.length) throw new Error('找到了檔案，但無法辨識其中的 BC_i18n 字庫');
-        state.data = {};
+        state.data = Object.create(null);
         state.files = files;
         state.dirty.clear();
         for (const result of parsed) {
           state.namespace = result.namespace || state.namespace;
           for (const [key, langs] of Object.entries(result.entries)) {
-            state.data[key] = Object.assign(state.data[key] || {}, langs);
+            state.data[key] = Object.assign(state.data[key] || Object.create(null), langs);
           }
         }
         populateLanguages();
@@ -423,7 +424,7 @@
       if (/\.json$/i.test(name)) {
         const obj = JSON.parse(text);
         const code = languageFromName(name);
-        const entries = {};
+        const entries = Object.create(null);
         for (const [key, value] of Object.entries(obj)) entries[key] = typeof value === 'object' ? value : { [code]: String(value ?? '') };
         return { namespace: state.namespace, entries };
       }

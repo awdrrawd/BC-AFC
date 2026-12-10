@@ -55,4 +55,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: node scripts/bc-compat-issue.mjs /tmp/bc-compat.log "${{ steps.check.outputs.code }}" "$(git -C /tmp/bc describe --tags --always)"
+          CHECK_CODE: ${{ steps.check.outputs.code }}
+        run: node scripts/bc-compat-issue.mjs /tmp/bc-compat.log "$CHECK_CODE" "$(git -C /tmp/bc describe --tags --always)"

@@ -14,9 +14,8 @@
 | [Public-API.md](Public-API.md) | `window.Liko.AFC`、Profile 面板整合、心鎖與服裝工具 API |
 | [Localization-Engine.md](Localization-Engine.md) | 共用翻譯引擎、字庫維護、聊天在地化 |
 | [r132-compatibility.md](r132-compatibility.md) | R132／R134／BCX 相容機制、限制、測試依據 |
-| [verification.md](verification.md) | **待辦**：尚需遊戲內驗收的項目 |
+| [verification.md](verification.md) | **待辦**：尚需遊戲內驗收的項目（關係、心鎖、Craft、錯誤處理、版本環境） |
 | [GitHub-Automation.md](GitHub-Automation.md) | CI、Pages、BC 相容檢查、本機檢查指令 |
-| [error-handling-todo.md](error-handling-todo.md) | **待驗收**：錯誤處理修正的遊戲內驗收清單 |
 | [afc-architecture.html](https://awdrrawd.github.io/BC-AFC/docs/afc-architecture.html) | 互動式功能分支圖（Pages 線上版；功能 → 模組 → 檔案，依前端到後端排列） |
 
 ## 快速查詢
@@ -39,4 +38,5 @@ AFC?.getProfileLoverRegions(); // 目前頁面可見條目的矩形與資料
 - 版本補丁的相容機制寫在 `r132-compatibility.md`，不當成所有 BC 版本的相容保證。
 - 不在文件中寫測試數量或部署狀態（會過期）；以 CI 為準。
 - 刪除或改名文件前，先搜尋全專案（含 README、`afc-architecture.html`）的連結。
-- 修改程式後：`npm run check`、`npm run build`、`npm run check:assets`。
+- 待驗收項目只維護在 `verification.md` 一份，不另開待辦檔。
+- 修改程式後：`npm run check`、`npm run build`、`npm run check:assets`（CI 另跑 `npm run check:i18n`）。
