@@ -1,4 +1,7 @@
 // Temporary R132 data migration, based on the supplied Craft Hotfix [A].
+// TODO(legacy-compat): intentionally kept on R134+ (a no-op there unless GameVersion is R132).
+// BC is still reworking item-property data safety, so each change would need a new migration;
+// remove this module together with its hooks once BC's property format has stabilised.
 // No DialogInventory or ExpressionQueue patches belong in this module.
 import { reportError } from '../util/report.js';
 const r132FullCraftKeys = [

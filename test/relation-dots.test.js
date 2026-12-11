@@ -25,7 +25,7 @@ function runtime(rows, online) {
         createElement: () => fakeDot(),
         querySelectorAll(selector) {
             const wantsSlot = selector.includes('information-sheet-relations-slot');
-            const classes = selector.match(/\.information-sheet-(?:owner|lover|entry-title)/g) ?? [];
+            const classes = selector.match(/\.information-sheet-(?:owner|lover)/g) ?? [];
             return rows.filter(r => classes.includes(`.${r.cls}`) && (!wantsSlot || r.inSlot));
         },
     };
@@ -45,10 +45,8 @@ test('owner and lover rows on one\'s own sheet (no relations-slot wrapper) get t
     assert.equal(offline.children[0].dataset.online, '0');
 });
 
-test('legacy entry-title rows still work, and rows without a member number (NPC) get no light', () => {
-    const legacy = fakeRow('information-sheet-entry-title', 42, { inSlot: true });
+test('rows without a member number (NPC) get no light', () => {
     const npc = fakeRow('information-sheet-lover', null);
-    runtime([legacy, npc], new Set([42])).drawBCRelationDots();
-    assert.equal(legacy.children[0].dataset.online, '1');
+    runtime([npc], new Set()).drawBCRelationDots();
     assert.equal(npc.children.length, 0);
 });

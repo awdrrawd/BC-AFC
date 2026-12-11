@@ -28,9 +28,7 @@ export function decorateFriendList() {
             const memberNumber = Number(lover?.memberNumber);
             if (!lovers.has(memberNumber)) lovers.set(memberNumber, lover);
         }
-        const containerId = (typeof FriendListIDs !== 'undefined' ? FriendListIDs.friendList : undefined)
-            ?? 'FriendListContent';
-        const rows = document.getElementById(containerId)?.getElementsByClassName('friend-list-row') ?? [];
+        const rows = document.getElementById(FriendListIDs.friendList)?.getElementsByClassName('friend-list-row') ?? [];
         for (const row of rows) {
             const member = row.querySelector('.MemberNumber');
             const relation = row.querySelector('.RelationType');

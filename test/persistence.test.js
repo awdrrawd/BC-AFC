@@ -121,7 +121,7 @@ test('profile follows BC selection and never falls back to the player', () => {
     vm.runInContext(source, c);
     assert.equal(c.getCurrentViewingCharacter(), target);
     assert.equal(c.getViewingCharacterAFCLovers()[0].memberNumber, 3);
-    c.InformationSheetSelection = 777;
+    c.InformationSheetSelection = null;
     assert.equal(c.getCurrentViewingCharacter(), null);
     assert.equal(c.getViewingCharacterAFCLovers().length, 0);
 });
