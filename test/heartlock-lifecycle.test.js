@@ -20,7 +20,7 @@ function runtime() {
         state: { operations: {}, panel: {} }, _pendingRestore: pendingRestore, _restoreFailures: restoreFailures, MAX_RESTORE_ATTEMPTS: 3,
         isRestoreSuspended: gn => pendingRestore.has(gn) || (restoreFailures.get(gn) ?? 0) >= 3,
         th: key => key, chatLocalNotice() {},
-        r132CompleteCraft: value => value, restoreSnapshotCraft: () => false,
+        restoreSnapshotCraft: () => false,
         restoreHeartLockMarkers() {}, onHeartLockEvent() {}, emitHeartLockEvent() {},
         ServerAccountUpdate: { QueueData() {} }, ServerPlayerExtensionSettingsSync() {},
         CharacterRefresh() {}, ChatRoomCharacterUpdate() {}, rebaselineCurseIfNeeded() {},

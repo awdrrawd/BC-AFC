@@ -33,7 +33,6 @@ import { unregisterAllSocketListeners } from './socket.js';
 import { _clearAck } from '../net/beep.js';
 import { initHeartLock, cleanupHeartLock } from '../features/heartlock/init.js';
 import { clearRequestStore } from '../features/relationships/request-manager.js';
-import { r132InstallCraftDataHooks, r132RepairPlayerCrafts } from '../compat/r132-craft.js';
 
 let hookRegistry = null;
 let sessionGeneration = 0;
@@ -59,7 +58,6 @@ export async function initialize() {
         repository: "https://github.com/awdrrawd/BC-AFC",
     }));
     hookRegistry = createHookRegistry(modApi);
-    r132InstallCraftDataHooks(hookRegistry);
     if (typeof modApi.onUnload === 'function') modApi.onUnload(() => cleanup());
 
     // 2. 載入 Toast 系統
@@ -83,7 +81,6 @@ export async function initialize() {
         if (data?.Name && data?.AccountName && data?.ID) queueMicrotask(async () => {
             const account = Player;
             const generation = sessionGeneration;
-            r132RepairPlayerCrafts();
             initializeSharedSettings();
             if (Player !== account || generation !== sessionGeneration || !hookRegistry) return;
             const priv = getPrivateSettings();
@@ -95,7 +92,6 @@ export async function initialize() {
     await waitFor(() => Player?.OnlineSharedSettings !== undefined && Player?.ExtensionSettings !== undefined);
 
     const generation = sessionGeneration;
-    r132RepairPlayerCrafts();
     initializeSharedSettings();
     if (generation !== sessionGeneration || !hookRegistry) return;
     if (!completeInit()) return;

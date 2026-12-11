@@ -9,7 +9,6 @@
 | `compat/r132-heartlock.js` | 心鎖屬性在 R132 壓縮／解壓縮時不遺失 | 僅在 BC 不再壓縮屬性時 |
 | `compat/r134-heartlock.js` | R134 的 `ItemPropertiesValidate` 不刪心鎖標記（第 9 節） | `PropertyData` 登記 `Name`／`HeartLockId`／`ExclusiveUnlock` 後（`npm run check:bc` 會回報） |
 | `compat/heartlock-markers.js` | R132／R134 共用：AFC 標記欄位清單與型別檢查 | 否 |
-| `compat/r132-craft.js` | 補齊舊 Craft 資料的 `Partial` 標記 | 是（函式皆以 `r132` 開頭，集中於此檔） |
 | `compat/bcx-heartlock.js` | 與 BCX 詛咒共存 | 否 |
 | `hooks/heartlock/removal.js` | R132 移除入口的心鎖保護 | 否 |
 
@@ -36,7 +35,8 @@ R132 將穿戴中的 Craft 改為精簡資料（#6561），#6653 補上 `Invento
 - 穿戴額外難度傳 0，再還原 `snapshot.difficulty`。
 - 完整性檢查可補回「同款物品缺失的 Craft」，要求既有心鎖識別、掛鎖者、快照槽位／資產相符；不覆寫現有 Craft、不影響無心鎖物品。
 - 重穿使用 `Refresh=false`，Craft 與心鎖完成後才依 `updateUI` 刷新，避免先送出未完成的普通物品。
-- `r132-craft.js` 只補資料（掛 `ServerBundledItemToAppearanceItem`、`InventoryCraft`），**不**做 dialog 傳參或 ExpressionQueue 修補；「dialog 看不到 Craft」不能據此判定 Craft 已遺失。
+- AFC **不**做 dialog 傳參或 ExpressionQueue 修補；「dialog 看不到 Craft」不能據此判定 Craft 已遺失。
+- 最低支援版本為 R134：R132 的 Craft 補齊（`Partial` 標記）與 R132／R133 的 Craft 序列化鍵值相容已移除。
 
 ### 4. 完整快照
 `_fullSnapshot`（`version: 2, format: "runtime"`）保存 asset / group / family、完整 Property、Craft、Color、Difficulty。**必須在心鎖標記與最終顏色處理完成後擷取**。遠端 Apply 隨附完成上鎖的快照；舊版 Apply 沒有快照時，等待匹配的實體鎖，不從未上鎖的替代品建立備份。還原同一 lockId／owner 時保留原生鑰匙名單與鎖選項。
@@ -79,4 +79,4 @@ AFC 寫在 `HighSecurityPadlock` 上的欄位中，`Name`、`HeartLockId`、`Exc
 
 ## 測試
 
-`test/r132.test.js`、`craft-lock.test.js`、`craft-restore.test.js`、`craft-key-upgrade.test.js`、`r132-craft-data.test.js` 使用 `test/fixtures/` 內的 R132 原生函式摘錄（附來源 SHA256）；物品穿戴與伺服器更新為測試替身。更新 BC 版本時須同步更新摘錄與 SHA256。`r134-heartlock.test.js` 直接執行 R134 的 `ItemPropertiesValidate` 原文（`fixtures/r134-validate.txt`，附 SHA256），`PropertyData` 為只含必要條目的替身。
+`test/r132.test.js`、`craft-lock.test.js`、`craft-restore.test.js` 使用 `test/fixtures/` 內的 R132 原生函式摘錄（附來源 SHA256）；物品穿戴與伺服器更新為測試替身。更新 BC 版本時須同步更新摘錄與 SHA256。`r134-heartlock.test.js` 直接執行 R134 的 `ItemPropertiesValidate` 原文（`fixtures/r134-validate.txt`，附 SHA256），`PropertyData` 為只含必要條目的替身。

@@ -4,12 +4,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { URL } from 'node:url';
-import { r132CompleteCraft } from '../src/compat/r132-craft.js';
 
 function runtime() {
     const pendingRestore = new Set(), restoreFailures = new Map();
     const c = vm.createContext({
-        reportError, r132CompleteCraft, isProtectionPaused: () => false, isRemovedLock: () => false, recordProtectionConflict: () => true,
+        reportError, isProtectionPaused: () => false, isRemovedLock: () => false, recordProtectionConflict: () => true,
         CommonIsObject: v => v !== null && typeof v === 'object' && !Array.isArray(v),
         CommonEntries: Object.entries, CommonKeys: Object.keys,
         CommonHas: (map, key) => map.has(key),

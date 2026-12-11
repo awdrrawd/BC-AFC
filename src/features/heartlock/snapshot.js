@@ -1,12 +1,11 @@
 import { clone } from './util.js';
-import { r132CompleteCraft } from '../../compat/r132-craft.js';
 
 export function snapshotItem(item, groupName = item.Asset.Group.Name) {
     return {
         version: 2, format: 'runtime', assetFamily: item.Asset.Group.Family,
         assetName: item.Asset.Name, groupName,
         color: item.Color == null ? undefined : clone(item.Color),
-        craft: item.Craft == null ? undefined : clone(r132CompleteCraft(item.Craft, item.Asset)),
+        craft: item.Craft == null ? undefined : clone(item.Craft),
         difficulty: item.Difficulty,
         property: clone(item.Property ?? {}),
     };

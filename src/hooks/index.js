@@ -4,10 +4,7 @@
 
 import { reportError } from '../util/report.js';
 import {
-    PROFILE_PANEL_X, PROFILE_PANEL_Y, PROFILE_PANEL_W, PROFILE_PANEL_H,
-} from '../core/config.js';
-import {
-    loversPrivateRoom, profilePanelOpen,
+    loversPrivateRoom,
     setProfilePanelOpen, setProfilePageFresh, profilePageFresh,
     setLastOnlineFetch,
     setCurrentPrivateRoomName,
@@ -50,35 +47,11 @@ export function setupHooks(registry) {
     // 優先序刻意 < 10：接管角色資料頁的工具（如 BCX gui.ts）會用 priority 10 hook
     // InformationSheetRun，子頁開啟時直接 return（不呼叫 next）→ 短路整條 hook 鏈。
     // 我們掛在較低優先序，一旦有工具接管畫面就自然被跳過、不繪製 → 自動隱藏，
-    // 完全不需依賴任何第三方工具的 API（如 bcx.inBcxSubscreen）。原生第二層畫面
-    // 則另以 InformationSheetSecondScreen 判斷。
+    // 完全不需依賴任何第三方工具的 API（如 bcx.inBcxSubscreen）。
     hook("InformationSheetRun", 7, (args, next) => {
-        // 面板展開且滑鼠落在「面板矩形內」→ next() 期間把滑鼠移出畫面，讓面板「後方」
-        //  priority < 7 的原生關係文字等不觸發 hover/tooltip（避免戀人資訊被底層 tooltip
-        //  遮住）。只作用在面板範圍內：面板外（角色、右側按鈕等）hover 一切照常。
-        //  我們自己的面板/按鈕在 next() 後（滑鼠已還原）才畫，不受影響；FCM 疊在戀人
-        //  條目上的按鈕請掛 priority > 7（本 hook 之外、滑鼠已還原）→ 正常可互動。
-        //  next() 後（含例外路徑）務必還原滑鼠座標。
-        const _panelModal = profilePanelOpen && CurrentScreen === "InformationSheet"
-            && !(typeof InformationSheetSecondScreen !== 'undefined' && InformationSheetSecondScreen)
-            && MouseX >= PROFILE_PANEL_X && MouseX <= PROFILE_PANEL_X + PROFILE_PANEL_W
-            && MouseY >= PROFILE_PANEL_Y && MouseY <= PROFILE_PANEL_Y + PROFILE_PANEL_H;
-        let _mx, _my, _masked = false;
-        let result;
-        try {
-            if (_panelModal) {
-                _mx = MouseX; _my = MouseY; MouseX = -9999; MouseY = -9999; _masked = true;
-            }
-            result = next(args);
-        } finally {
-            if (_masked) { MouseX = _mx; MouseY = _my; }
-        }
+        const result = next(args);
         try {
             if (CurrentScreen !== "InformationSheet") return result;
-            if (typeof InformationSheetSecondScreen !== 'undefined' && InformationSheetSecondScreen) {
-                setProfilePanelOpen(false);
-                return result;
-            }
 
             if (!profilePageFresh) {
                 setProfilePageFresh(true);
@@ -171,13 +144,8 @@ export function setupHooks(registry) {
                 }
             }
         } catch (error) { reportError('FriendList room names', error); }
-        // R133 的 FriendListLoadFriendList 是同步函式（舊版 hook 用 async 包裝，會改變回傳型別，
-        // 且 decorate 失敗會變成 unhandled rejection）。同步版本維持原回傳值；若某版本回傳
-        // Promise，則等它完成後再美化。
-        const decorate = () => { try { decorateFriendList(); } catch (e) { reportError('decorateFriendList', e, 'error'); } };
         const result = next(args);
-        if (typeof result?.then === 'function') return result.then(value => { decorate(); return value; });
-        decorate();
+        try { decorateFriendList(); } catch (e) { reportError('decorateFriendList', e, 'error'); }
         return result;
     });
 

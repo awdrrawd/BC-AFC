@@ -42,4 +42,4 @@
 - [ ] 對目標 BC 版本設定 `BC_REPO_URL` / `BC_REF`，手動跑一次 `bc-compat` 工作流程
 
 ## 尚未深入審查的檔案
-`ui/settings-page.js`、`ui/heartlock/*`、`hooks/heartlock/crafting.js`、`compat/r132-craft.js`、`i18n/engine.js`（僅掃描過注入點）。
+`ui/settings-page.js`、`ui/heartlock/*`、`hooks/heartlock/crafting.js`、`i18n/engine.js`（僅掃描過注入點）。
