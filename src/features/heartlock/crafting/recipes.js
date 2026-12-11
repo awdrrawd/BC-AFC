@@ -18,6 +18,8 @@ function blankItemProperty(key) {
     return fields.join(separator);
 }
 
+// TODO(legacy-compat): intentionally kept on R134+ so templates saved under R132 still bind.
+// Remove once BC's property data format has stabilised (see compat/r132-craft.js).
 // BC R133 compresses the ItemProperty field (R132 wrote it verbatim, so an empty
 // `{}` became "{}" and is now ""). Keys that AFC stored under one BC version
 // therefore differ from the other's in that single field. Ignoring it keeps

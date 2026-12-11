@@ -47,11 +47,7 @@ export function getLoverRegions() {
 }
 
 export function getCurrentViewingCharacter() {
-    if (typeof InformationSheetSelection === 'undefined' || !InformationSheetSelection) return null;
-    if (typeof InformationSheetSelection === 'object') return InformationSheetSelection;
-    if (InformationSheetSelection === Player?.MemberNumber) return Player;
-    return (typeof ChatRoomCharacter !== 'undefined' ? ChatRoomCharacter : [])
-        ?.find(c => c.MemberNumber === InformationSheetSelection) ?? null;
+    return InformationSheetSelection ?? null;
 }
 
 function getViewingCharacterAFCLovers() {
@@ -101,12 +97,12 @@ const PROFILE_CSS = `
 const domReady = () => typeof document !== 'undefined' && !!document.body;
 
 function place(el, x, y, w, h) {
-    if (typeof ElementPositionFixed === 'function') ElementPositionFixed(el, x, y, w, h);
+    ElementPositionFixed(el, x, y, w, h);
 }
 
 // 以 BC 畫布單位設定字級（ElementPositionFixed 預設的字級會隨視窗放大，按鈕/條目容易爆框）
 function setFont(el, size) {
-    if (typeof ElementSetFontSize === 'function') ElementSetFontSize(el, size);
+    ElementSetFontSize(el, size);
 }
 
 // 等同畫布版 DrawTextFit：內容超出可用寬度時等比例縮小字級（需已掛上 DOM 並設好寬度）
@@ -118,7 +114,7 @@ function fitFont(el, textEl = el, availW = el.clientWidth, minRatio = 0.55) {
 }
 
 function canvasSig() {
-    const cv = typeof MainCanvas !== 'undefined' ? MainCanvas?.canvas : null;
+    const cv = MainCanvas?.canvas;
     return cv ? `${cv.clientWidth}x${cv.clientHeight}@${cv.offsetLeft},${cv.offsetTop}` : '';
 }
 
@@ -346,11 +342,10 @@ export function drawProfilePanel() {
 //  列的辨識方式：名稱列內有兩個 .information-sheet-copy（名稱、會員編號）。
 // ════════════════════════════════════════
 
-// 主人列 .information-sheet-owner、戀人列 .information-sheet-lover（舊版 BC 的戀人列叫 .information-sheet-entry-title）。
+// 主人列 .information-sheet-owner、戀人列 .information-sheet-lover。
 // 不能限定在 .information-sheet-relations-slot 底下：BC 只有查看非本人、非線上角色時才會包這層容器，
 // 自己的資料頁（燈號實際顯示的地方）關係區塊是直接放在欄位裡，限定容器會讓燈號永遠掛不上。
-const RELATION_ROW_SELECTOR = '#information-sheet-screen '
-    + ':is(.information-sheet-owner, .information-sheet-lover, .information-sheet-entry-title)';
+const RELATION_ROW_SELECTOR = '#information-sheet-screen :is(.information-sheet-owner, .information-sheet-lover)';
 
 function relationMemberNumber(row) {
     const fields = row.querySelectorAll('.information-sheet-copy');

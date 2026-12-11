@@ -9,7 +9,7 @@
 | `compat/r132-heartlock.js` | 心鎖屬性在 R132 壓縮／解壓縮時不遺失 | 僅在 BC 不再壓縮屬性時 |
 | `compat/r134-heartlock.js` | R134 的 `ItemPropertiesValidate` 不刪心鎖標記（第 9 節） | `PropertyData` 登記 `Name`／`HeartLockId`／`ExclusiveUnlock` 後（`npm run check:bc` 會回報） |
 | `compat/heartlock-markers.js` | R132／R134 共用：AFC 標記欄位清單與型別檢查 | 否 |
-| `compat/r132-craft.js` | 補齊舊 Craft 資料的 `Partial` 標記 | 是（函式皆以 `r132` 開頭，集中於此檔） |
+| `compat/r132-craft.js` | 補齊舊 Craft 資料的 `Partial` 標記 | 是；**刻意保留**：BC 仍在調整道具屬性資料安全，每次改動都要重寫搬遷，待格式穩定後連同 `crafting/recipes.js` 的 R132／R133 鍵值相容一併移除 |
 | `compat/bcx-heartlock.js` | 與 BCX 詛咒共存 | 否 |
 | `hooks/heartlock/removal.js` | R132 移除入口的心鎖保護 | 否 |
 
