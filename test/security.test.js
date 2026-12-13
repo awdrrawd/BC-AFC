@@ -154,59 +154,7 @@ test('proposal UI renders an attacker-controlled name as text, never as HTML', (
     assert.equal(document.body.children.includes(el), true);
 });
 
-// ── 對話選項注入 ───────────────────────────────────────────
-
-function dialogContext(flags) {
-    const context = vm.createContext({ console, t: key => key, window: null });
-    context.window = Object.assign(context, {
-        ChatRoomAFCCanPropose: () => flags.propose, ChatRoomAFCCanRestore: () => flags.restore,
-        ChatRoomAFCCanProposeEngage: () => false, ChatRoomAFCCanProposeMarry: () => false,
-        ChatRoomAFCCanBreakup: () => flags.breakup,
-    });
-    vm.runInContext(fs.readFileSync(new URL('../src/features/relationships/dialog.js', import.meta.url), 'utf8')
-        .replace(/^import .*;\r?\n/gm, '').replace(/export /g, ''), context);
-    return context;
-}
-
-const menu = () => [
-    { Stage: 'RelationshipSubmenu', NextStage: '0' },
-    { Stage: 'RelationshipSubmenu', NextStage: '10' },
-    { Stage: 'Other' },
-];
-
-test('dialog injection is idempotent: unchanged state does not mutate the array every frame', () => {
-    const flags = { propose: true, restore: false, breakup: false };
-    const c = dialogContext(flags);
-    const C = { Dialog: menu() };
-    c.injectAFCDialogs(C);
-    const afc = () => C.Dialog.filter(d => d.__AFC__);
-    assert.deepEqual(afc().map(d => d.__AFC__), ['propose']);
-    const first = afc()[0];
-    const length = C.Dialog.length;
-    for (let i = 0; i < 100; i++) c.injectAFCDialogs(C);
-    assert.equal(afc()[0], first, 'same entry object is kept');
-    assert.equal(C.Dialog.length, length);
-});
-
-test('dialog injection follows state changes and recovers if the game rebuilt the array', () => {
-    const flags = { propose: true, restore: false, breakup: false };
-    const c = dialogContext(flags);
-    const C = { Dialog: menu() };
-    c.injectAFCDialogs(C);
-    flags.propose = false; flags.breakup = true;
-    c.injectAFCDialogs(C);
-    assert.deepEqual(C.Dialog.filter(d => d.__AFC__).map(d => d.__AFC__), ['breakup']);
-    // 注入位置在「Back」之前
-    assert.equal(C.Dialog.findIndex(d => d.__AFC__) < C.Dialog.findIndex(d => d.NextStage === '10'), true);
-    // 遊戲重建 Dialog 陣列
-    C.Dialog = menu();
-    c.injectAFCDialogs(C);
-    assert.deepEqual(C.Dialog.filter(d => d.__AFC__).map(d => d.__AFC__), ['breakup']);
-    // 被外部移除也會補回
-    C.Dialog = C.Dialog.filter(d => !d.__AFC__);
-    c.injectAFCDialogs(C);
-    assert.equal(C.Dialog.filter(d => d.__AFC__).length, 1);
-});
+// 對話選項注入的測試見 dialog-injection.test.js
 
 // ── 1 對 1 投遞 ────────────────────────────────────────────
 

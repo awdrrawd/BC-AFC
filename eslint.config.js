@@ -32,7 +32,7 @@ const bcGlobals = [
   'InventoryBlockedOrLimited', 'ValidationDeleteLock', 'ValidationSanitizeProperties',
   'ValidationSanitizeLock', 'AudioPlaySoundEffect', 'CharacterGetCurrent',
   'ElementCreateTextArea', 'ElementPositionFixed', 'ElementSetFontSize', 'DialogMenuMode', 'DialogMenuButton',
-  'DialogFocusSourceItem', 'DrawRect',
+  'DialogFocusSourceItem', 'DrawRect', 'DialogMenuMapping',
 ];
 
 // BC 全域中可被指派（我們的程式會寫入）的變數

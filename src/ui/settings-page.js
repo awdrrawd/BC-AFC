@@ -3,7 +3,8 @@
 //  AFC 擴展設定頁面（仿 EchoCache 風格）+ 偏好設定頁註冊
 // ════════════════════════════════════════
 
-import { MOD_VERSION, AFC_SETTINGS_IMAGE } from '../core/config.js';
+import { MOD_VERSION } from '../core/config.js';
+import { AFC_ICON } from '../core/icon.js';
 import {
     getPrivateSettings, getSharedSettings, savePrivateSettings,
     saveSharedSettings, syncLockPermsToShared,
@@ -572,7 +573,7 @@ export function registerSettingsUI() {
     PreferenceRegisterExtensionSetting({
         Identifier: "AFC",
         ButtonText:  btnText,
-        Image:       AFC_SETTINGS_IMAGE,
+        Image:       AFC_ICON,
         load:   () => AFCSettingsUI.load(),
         run:    () => AFCSettingsUI.run(),
         click:  () => AFCSettingsUI.click(),
