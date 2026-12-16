@@ -1,7 +1,8 @@
-// Native BC R134 excerpt for compatibility tests. Do not edit function bodies.
-// Source: Bondage-College-Mirror R134 snapshot (changelog: #6974 / 5169f4a)
+// Native BC R135Beta2 excerpt for compatibility tests. Do not edit function bodies.
+// Source: Bondage-College-Mirror R135Beta2 snapshot (GameVersion "R135Beta2"; function unchanged in shape since R134,
+// R135 additionally resolves `lockAsset` and passes it to PropertyDataEntry.validate)
 // Test runtime dependencies are supplied by the harness.
-// Scripts/Item.js :: ItemPropertiesValidate SHA256 df4fcd9a942a5a38063c6dfc2e989ab10231f94363413b5afeebf602f8c726cc
+// Scripts/Item.js :: ItemPropertiesValidate SHA256 37d8eee962e985bd5f1583a9322a3817d63819cb3fee922e9719c0fc4c49ab6e
 function ItemPropertiesValidate(properties, asset, options=undefined) {
 	options ??= {};
 	const omit = new Set(options.omit ?? []);
@@ -17,6 +18,12 @@ function ItemPropertiesValidate(properties, asset, options=undefined) {
 		CommonAssign(defaults, option.Property, option.ParentData.baselineProperty);
 	}
 
+	const lockAsset = (
+		properties.LockedBy && AssetLocks[properties.LockedBy]
+		? AssetGet("Female3DCG", "ItemMisc", properties.LockedBy) ?? undefined
+		: undefined
+	);
+
 	/** @type {Omit<ItemProperty.ValidationMultiOutput, "status"> & { status: 0 | 1 | 2 }} */
 	const ret = {
 		value: {},
@@ -31,7 +38,7 @@ function ItemPropertiesValidate(properties, asset, options=undefined) {
 			continue;
 		}
 
-		const output = entry.validate(propValue, { asset, C: options.C }, defaults[propName]);
+		const output = entry.validate(propValue, { lockAsset, asset, C: options.C }, defaults[propName]);
 		switch (output.status) {
 			case "ok":
 				/** @type {Unknown<ItemProperties>} */(ret.value)[propName] = output.value;

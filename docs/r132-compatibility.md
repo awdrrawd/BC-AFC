@@ -69,6 +69,16 @@ AFC 寫在 `HighSecurityPadlock` 上的欄位中，`Name`、`HeartLockId`、`Exc
 
 其餘 R133→R134 項目逐項核對、**AFC 不受影響**：`ItemPropertiesUnion`／`Difference`、`PropertyUnion`／`Difference`、`Property.Type` 遷移（`r132-craft.js` 自己用 `ExtendedItemTypeToRecord`，該函式仍在）、`ModularItem*`、`AssetParseDefaultColor`、`DrawingLeft/Top`、DynamicDraw callback，AFC 皆未使用；所有 hook 目標都存在；`MouseX/MouseY` 全域仍在，`MouseIn` 讀的就是它，`hooks/index.js` 的遮罩手法不受 #6883 影響。`ItemPropertiesCompress` 的 `allowLocks` / `omit` 選項在 R134 同名。
 
+### 10. R135Beta2 核對（`GameVersion = "R135Beta2"`）
+對照 R135Beta2 原始碼逐項核對，**不需要修改 hook 邏輯**：
+
+- 全部 55 個 hook 目標仍存在，參數列已記錄於 `scripts/bc-hook-signatures.json`。
+- `ItemPropertiesValidate` 回傳形狀不變（`{ status, errorDescriptions, value }`），只新增解析 `lockAsset` 並傳給 `PropertyDataEntry.validate`；`r134-heartlock.js` 不受影響，`test/fixtures/r134-validate.txt` 已換成 R135 原文。`Name`／`HeartLockId`／`ExclusiveUnlock` 仍未登記於 `PropertyData`（`LockPickSeed` 已登記），補丁仍須保留。
+- `CharacterAppearanceSetItem` 第 4 參數現在可為 `{ color, difficultyFactor, initExtendedItem }`（`InventoryWear` 與 Wardrobe 已使用）；AFC 的 hook 只讀 `args[0..2]`，不受影響。
+- `ItemPropertiesCompress`／`Decompress` 改由 `PropertyData` 與 `ItemPropertiesGetBundleProperties` 驅動；`allowLocks`／`omit` 選項同名，AFC 的標記回補 hook 仍有效。`CraftingSerialize`／`Deserialize` 現在也經過它們，Craft 的 `Lock` 仍存空字串，不受影響。
+- `CraftingValidate` 不再把舊 `Craft.Type` 轉成 `TypeRecord`，`CraftingDeserialize` 也丟棄 `Type`。`r132-craft.js` 只在 `GameVersion` 為 R132 時作用，R135 為 no-op；仍帶 `Type` 的舊快照需靠 AFC 完整快照（`_fullSnapshot`）還原，不依賴 BC 轉換。
+- 擴充物品圖示改為 DOM 按鈕（`ElementButton.CreateForAsset`／`_ParseIcons`），AFC 的對應 hook 簽名吻合；`DrawImage`／`DrawImageResize` 的預覽替換在 R135 已不是主要路徑，保留無害。
+
 ## 已知限制
 
 - 快照本來就沒有 Craft 時無法復原；已遺失且未保存的歷史欄位無法追溯。

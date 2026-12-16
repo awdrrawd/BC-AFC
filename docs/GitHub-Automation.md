@@ -41,7 +41,7 @@
 
 - **`no-restricted-syntax`（ESLint）**：禁止把動態內容寫入 `innerHTML` / `outerHTML` / `insertAdjacentHTML` / `document.write`。清空容器（`innerHTML = ''`）允許；確實安全的動態 HTML 必須用 `eslint-disable-next-line` 並寫明理由（目前只有日期選擇器，內容全是自行計算的數字）。
 - **`check:orphans`**：被刪除功能留下、沒人引用的檔案。
-- **`check:bc`**：BC 改名或移除被 hook 的函式。只檢查「存在」，不檢查簽名；簽名變更仍需對照 BC 的 CHANGELOG。擴充物品（如 HighSecurityPadlock）的 `Load/Draw/Click` 由 BC 在執行期產生，檢查器以其 `…Hook` 版本判定。
+- **`check:bc`**：BC 改名或移除被 hook 的函式。失敗條件只有「存在」；另會把每個 hook 目標的參數列與 `scripts/bc-hook-signatures.json`（目前以 R135Beta2 為基準）比對，不同時印出 `· 簽名變更 …` 提示（不影響結束碼），需人工核對 hook 的 `args[n]` 索引。確認無誤後以 `npm run check:bc -- <BC 目錄> --update-signatures` 更新基準。擴充物品（如 HighSecurityPadlock）的 `Load/Draw/Click` 由 BC 在執行期產生，檢查器以其 `…Hook` 版本判定。
 - **CodeQL**：ESLint 抓不到的資料流型問題。
 
 ## 刻意沒有加的
