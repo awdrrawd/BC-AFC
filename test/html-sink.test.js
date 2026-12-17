@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { URL } from 'node:url';
 import { escapeHtml } from '../src/util/text.js';
 
 const PAYLOAD = '<img src=x onerror=alert(1)>';
