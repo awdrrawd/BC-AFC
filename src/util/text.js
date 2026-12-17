@@ -17,3 +17,17 @@ export function stripControl(value) {
 export function cleanText(value, maxLength) {
     return typeof value === 'string' ? stripControl(value).trim().slice(0, maxLength) : undefined;
 }
+
+/**
+ * 純文字 → 可安全放進 HTML 的字串。
+ * ChatRoomSendLocal 會把參數當 HTML（innerHTML）渲染，任何含不可信內容（對方自報名稱等）
+ * 的字串在進入該 sink 前都必須經過此函式。
+ */
+export function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
