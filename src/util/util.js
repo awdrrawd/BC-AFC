@@ -1,10 +1,13 @@
 // ════════════════════════════════════════
 import { t } from '../i18n/i18n.js';
+import { escapeHtml } from './text.js';
 //  AFC module: util.js
 //  通用小工具
 // ════════════════════════════════════════
 
-export function chatLocalNotice(text) { ChatRoomSendLocal(`[AFC] ${text}`); }
+// ChatRoomSendLocal 以 HTML 渲染（base game: LocalMessage → innerHTML）。
+// text 可能含對方自報的名稱等不可信內容，因此在此統一跳脫；呼叫端一律傳純文字。
+export function chatLocalNotice(text) { ChatRoomSendLocal(`[AFC] ${escapeHtml(text)}`); }
 export function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 // timeout=0 表示無限等待，不超時

@@ -1,4 +1,5 @@
 import { reportError } from '../../util/report.js';
+import { escapeHtml } from '../../util/text.js';
 import { getSharedSettings } from '../../core/settings.js';
 // ════════════════════════════════════════
 //  HeartLock module: vibe.js
@@ -68,7 +69,7 @@ export function vibeStep() {
                         sendLocalizedAction('hl', 'vibe' + maxStr, [nick, HEARTLOCK_NAME]);
                     } else {
                         // 'local' — 只有自己看到
-                        ChatRoomSendLocal(msg);
+                        ChatRoomSendLocal(escapeHtml(msg));
                     }
                 } catch (error) { reportError('vibe: message', error); }
             }
