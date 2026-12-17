@@ -7,6 +7,8 @@ import { HEARTLOCK_NAME, HSLOCK_NAME } from '../src/features/heartlock/config.js
 import { HEARTLOCK_PROPERTY_KEYS } from '../src/compat/heartlock-markers.js';
 import { installHeartLockValidateHook } from '../src/compat/r134-heartlock.js';
 
+// R135Beta2 additionally resolves `lockAsset` (the padlock asset) and hands it to PropertyDataEntry.validate;
+// the fixture is the R135 text, so these tests also cover that extra argument.
 // BC R134 started calling ItemPropertiesValidate from ExtendedItemInit, ValidationSanitizeProperties and
 // ItemPropertiesDecompress, each of which overwrites Item.Property with the result. The native function only
 // copies keys that have a PropertyData entry. This runs the real R134 function text against a PropertyData
@@ -22,6 +24,8 @@ function r134Runtime() {
         CommonMax: Math.max,
         CommonObjectFlip: object => Object.fromEntries(Object.entries(object).map(([k, v]) => [v, k])),
         ItemPropertiesValidationStatus: { ok: 0, error: 1, criticalError: 2 },
+        AssetLocks: { HighSecurityPadlock: {} },
+        AssetGet: (family, group, name) => ({ Name: name, Group: { Name: group }, MaxTimer: 0 }),
         AppearanceItem: { fromAsset: (asset, options) => ({ Asset: asset, Property: options.property }) },
         ItemPropertiesGetBundleProperties: () => ({ extendedOptions: [] }),
         PropertyData: Object.fromEntries(['LockedBy', 'LockPickSeed', 'LockMemberNumber', 'LockMemberName', 'MemberNumberListKeys', 'TranslationX']
@@ -103,4 +107,22 @@ test('nothing is restored for ordinary items, other locks, unmarked padlocks or 
         for (const key of ['Name', 'HeartLockId', 'ExclusiveUnlock']) assert.equal(value[key], undefined, JSON.stringify(properties));
     }
     for (const bad of [undefined, null, 'x', 5, []]) assert.doesNotThrow(() => context.ItemPropertiesValidate(bad, asset));
+});
+
+test('R135: lockAsset is resolved for a known lock and handed to PropertyData validators', () => {
+    const context = r134Runtime();
+    let seen;
+    context.PropertyData.LockMemberNumber = { validate: (value, bundle) => { seen = bundle; return { status: 'ok', value }; } };
+    context.ItemPropertiesValidate(heartLock(), asset, {});
+    assert.equal(seen.lockAsset?.Name, HSLOCK_NAME);
+    context.ItemPropertiesValidate({ LockedBy: 'NoSuchLock', LockMemberNumber: 2 }, asset, {});
+    assert.equal(seen.lockAsset, undefined);
+});
+
+test('R135: the hook keeps the markers when BC reports a non-critical validation error', () => {
+    const { context } = hooked();
+    context.PropertyData.LockMemberNumber = { validate: () => ({ status: 'error', value: 2, errorDescription: 'x' }) };
+    const { value, status } = context.ItemPropertiesValidate(heartLock(), asset, {});
+    assert.equal(status, 'error');
+    assert.equal(value.HeartLockId, 'lock-1');
 });

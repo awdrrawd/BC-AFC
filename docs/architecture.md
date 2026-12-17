@@ -118,4 +118,4 @@ BC 改版後若 `data-group`、`CharacterBuildDialog`、`DialogChangeMode` 消�
 6. **公開資料只是副本**：`OnlineSharedSettings` 不反向覆蓋 `ExtensionSettings` 主資料；他人身上的鎖以 `OnlineSharedSettings.AFC_HeartLock` 的公開摘要（存在與否、lockId）為權威。
 7. **Hook 一律走 registry**，可整批釋放；`ChatRoomMessage` 只有一個中央 hook 派送。
 8. **新增文字同步七語系**與離線 fallback，不在 UI 硬編碼「共」「天」等單位；`npm run check:assets` 檢查各語系鍵一致，`npm test`（`translations.test.js`）檢查佔位符一致。
-9. **每次改動後**：`npm run check`、`npm run build`、`npm run check:assets`（CI 另跑 `npm run check:i18n`）。BC 改版後跑 `check:bc`（只檢查函式存在，不檢查簽名，簽名變更須對照 BC CHANGELOG）。
+9. **每次改動後**：`npm run check`、`npm run build`、`npm run check:assets`（CI 另跑 `npm run check:i18n`）。BC 改版後跑 `check:bc`（失敗只看函式存在；參數列與 `scripts/bc-hook-signatures.json` 不同時會提示，須人工核對）。
