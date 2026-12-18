@@ -1,14 +1,13 @@
-# BC R132 / R134 / BCX 相容處理
+# BC R132 / R135 / BCX 相容處理
 
-依 R132Beta3 原始碼調整；R134 的屬性驗證見第 9 節（依 R134 鏡像原始碼，changelog 記錄到 #6974 / `5169f4a`）。這份文件描述**目前的相容機制與限制**；各項是否已在實際伺服器通過，見 [verification.md](verification.md)。BC 改版後函式是否仍存在由每週的 `bc-compat` 工作流程檢查（見 [GitHub-Automation.md](GitHub-Automation.md)）。
+依 R132Beta3 原始碼調整；R135 核對見第 9 節。目標版本為 R135；已移除 R134 專用相容程式（R132 的壓縮與 Craft 相容仍保留）。這份文件描述**目前的相容機制與限制**；各項是否已在實際伺服器通過，見 [verification.md](verification.md)。BC 改版後函式是否仍存在由每週的 `bc-compat` 工作流程檢查（見 [GitHub-Automation.md](GitHub-Automation.md)）。
 
 ## 相容模組
 
 | 檔案 | 目的 | 可否移除 |
 |---|---|---|
 | `compat/r132-heartlock.js` | 心鎖屬性在 R132 壓縮／解壓縮時不遺失 | 僅在 BC 不再壓縮屬性時 |
-| `compat/r134-heartlock.js` | R134 的 `ItemPropertiesValidate` 不刪心鎖標記（第 9 節） | `PropertyData` 登記 `Name`／`HeartLockId`／`ExclusiveUnlock` 後（`npm run check:bc` 會回報） |
-| `compat/heartlock-markers.js` | R132／R134 共用：AFC 標記欄位清單與型別檢查 | 否 |
+| `compat/heartlock-markers.js` | R132 相容使用：AFC 標記欄位清單與型別檢查 | 否 |
 | `compat/r132-craft.js` | 補齊舊 Craft 資料的 `Partial` 標記 | 是；**刻意保留**：BC 仍在調整道具屬性資料安全，每次改動都要重寫搬遷，待格式穩定後連同 `crafting/recipes.js` 的 R132／R133 鍵值相容一併移除 |
 | `compat/bcx-heartlock.js` | 與 BCX 詛咒共存 | 否 |
 | `hooks/heartlock/removal.js` | R132 移除入口的心鎖保護 | 否 |
@@ -58,35 +57,27 @@ R132 將穿戴中的 Craft 改為精簡資料（#6561），#6653 補上 `Invento
 ### 8. BCX 共存
 上鎖或還原後重新蓋章 BCX 的 curse 基準，避免心鎖額外 Property（`Name` / `HeartLockId` / `ExclusiveUnlock`）被 BCX `curseTick` 判為改動而反覆還原洗版。無 BCX 時所有呼叫為 no-op。
 
-### 9. R134 屬性驗證（`ItemPropertiesValidate`）
-R133 的 `ItemPropertiesValidate` 沒有任何呼叫者；R134 把它接進 `ExtendedItemInit`、`ValidationSanitizeProperties`（每次收到外觀資料）與 `ItemPropertiesDecompress` 的 `initExtendedItem:false` 分支，並且**每一處都用回傳值覆寫 `Item.Property`**。驗證只複製 `PropertyData` 有條目的欄位，沒條目的直接略過（原始碼有 `TODO: Consider bumping this to a (critical) error once PropertyData is complete`）。
+### 9. R135 核對（`GameVersion = "R135"`）
+對照 R135 正式版原始碼與 CHANGELOG 逐項核對；全部 55 個 hook 目標存在，參數列記錄於 `scripts/bc-hook-signatures.json`。
 
-AFC 寫在 `HighSecurityPadlock` 上的欄位中，`Name`、`HeartLockId`、`ExclusiveUnlock` 沒有條目（`LockPickSeed`、`LockMemberNumber` 等有）。沒有處理時，標記會在開啟物品、穿上、收到外觀時消失，造成：完整性檢查把心鎖判成損壞並（來源為掛鎖者時）刪設定、`restoreLockFromConfig` 剛寫入標記就被緊接的 `ValidationSanitizeProperties` 清掉、`Property.Name` 判斷失效使震動與高潮控制停擺、登入時反覆跳出復原確認。
-
-- `r134-heartlock.js` 掛 `ItemPropertiesValidate`（優先序 5）：驗證完成後，**僅當**結果的 `LockedBy` 是 `HighSecurityPadlock` 且來源帶有型別正確的 AFC 標記時，才補回缺少的欄位；BC 已驗證的欄位（如 `LockPickSeed`）維持 BC 的值，`omit` 選項照常遵守，一般物品與其他插件的欄位仍被過濾。
-- 不改欄位存放位置：標記必須隨外觀同步給對端，且 `restoreHeartLockMarkers`、BCX 基準蓋章（第 8 節）都依賴它。
-- `npm run check:bc <BC 原始碼目錄>` 會列出 AFC 欄位是否已被 `PropertyData` 登記；全部登記後可移除這個 hook。
-
-其餘 R133→R134 項目逐項核對、**AFC 不受影響**：`ItemPropertiesUnion`／`Difference`、`PropertyUnion`／`Difference`、`Property.Type` 遷移（`r132-craft.js` 自己用 `ExtendedItemTypeToRecord`，該函式仍在）、`ModularItem*`、`AssetParseDefaultColor`、`DrawingLeft/Top`、DynamicDraw callback，AFC 皆未使用；所有 hook 目標都存在；`MouseX/MouseY` 全域仍在，`MouseIn` 讀的就是它，`hooks/index.js` 的遮罩手法不受 #6883 影響。`ItemPropertiesCompress` 的 `allowLocks` / `omit` 選項在 R134 同名。
-
-### 10. R135Beta2 核對（`GameVersion = "R135Beta2"`）
-對照 R135Beta2 原始碼逐項核對，**不需要修改 hook 邏輯**：
-
-- 全部 55 個 hook 目標仍存在，參數列已記錄於 `scripts/bc-hook-signatures.json`。
-- `ItemPropertiesValidate` 回傳形狀不變（`{ status, errorDescriptions, value }`），只新增解析 `lockAsset` 並傳給 `PropertyDataEntry.validate`；`r134-heartlock.js` 不受影響，`test/fixtures/r134-validate.txt` 已換成 R135 原文。`Name`／`HeartLockId`／`ExclusiveUnlock` 仍未登記於 `PropertyData`（`LockPickSeed` 已登記），補丁仍須保留。
-- `CharacterAppearanceSetItem` 第 4 參數現在可為 `{ color, difficultyFactor, initExtendedItem }`（`InventoryWear` 與 Wardrobe 已使用）；AFC 的 hook 只讀 `args[0..2]`，不受影響。
-- `ItemPropertiesCompress`／`Decompress` 改由 `PropertyData` 與 `ItemPropertiesGetBundleProperties` 驅動；`allowLocks`／`omit` 選項同名，AFC 的標記回補 hook 仍有效。`CraftingSerialize`／`Deserialize` 現在也經過它們，Craft 的 `Lock` 仍存空字串，不受影響。
-- `CraftingValidate` 不再把舊 `Craft.Type` 轉成 `TypeRecord`，`CraftingDeserialize` 也丟棄 `Type`。`r132-craft.js` 只在 `GameVersion` 為 R132 時作用，R135 為 no-op；仍帶 `Type` 的舊快照需靠 AFC 完整快照（`_fullSnapshot`）還原，不依賴 BC 轉換。
-- 擴充物品圖示改為 DOM 按鈕（`ElementButton.CreateForAsset`／`_ParseIcons`），AFC 的對應 hook 簽名吻合；`DrawImage`／`DrawImageResize` 的預覽替換在 R135 已不是主要路徑，保留無害。
+- **Item 是 Proxy（#7048）**：對 `Asset`／`Color`／`Difficulty`／`Property` 賦 `null`／`undefined` 或 `delete` 會丟 `TypeError`。解鎖後只剩空殼的 `Property` 一律改設 `{}`（`lock.js` 的 `resetEmptyProperty`）。測試以 R135 原生 handler 驗證（`test/fixtures/r135-item-proxy.txt`）。
+- **`ItemPropertiesValidate`**：R134 起被 `ExtendedItemInit`、`ValidationSanitizeProperties`、`ItemPropertiesDecompress` 呼叫並覆寫 `Item.Property`。R135 正式版對沒有 `PropertyData` 條目的欄位**原樣放行**（原始碼 TODO 仍在），`Name`／`HeartLockId`／`ExclusiveUnlock` 因此不會被清掉，不需要專用 hook。`test/r135-validate.test.js` 以原生函式文字驗證；若 BC 日後改為拒絕未知欄位，該測試會失敗。
+- **`ChatRoomSyncSingle`** 已是棄用空函式，socket 事件直接呼叫 `ChatRoomSyncCharacter`；AFC 對兩者掛同一邏輯，`ChatRoomSyncSingle` 的 hook 不會被觸發但無害。
+- `CharacterAppearanceSetItem` 第 4 參數可為 `{ color, difficultyFactor, initExtendedItem }`；AFC 只讀 `args[0..2]`。
+- `ItemPropertiesCompress`／`Decompress` 由 `PropertyData` 驅動，`allowLocks`／`omit` 同名，標記回補 hook 仍有效。
+- Character `Appearance` 為唯讀（#7069）：AFC 不直接改陣列。
+- 資訊頁為 DOM 畫面：按鈕與面板為 DOM 元素；BC 原生關係燈號依 `.information-sheet-owner`／`.information-sheet-lover` 內兩個 `.information-sheet-copy` 辨識。
+- `CraftingValidate` 不再轉換舊 `Craft.Type`；`r132-craft.js` 只在 `GameVersion` 為 R132 時作用，R135 為 no-op。
+- `LockPickSeed` 驗證要求 0..n-1 的排列；AFC 使用的種子符合。
 
 ## 已知限制
 
 - 快照本來就沒有 Craft 時無法復原；已遺失且未保存的歷史欄位無法追溯。
 - 「無心鎖的一般衣物也全部掉 Craft」尚無法歸因，需遊戲內重現並排除其他插件／同步來源。
 - 對端未安裝 AFC 或為舊版時，自訂資料可能再次被丟棄；VM 測試無法取代混合版本驗收。
-- R134 的壓縮格式（逐圖層數值改為字串）與 `ItemPropertiesCompress` 本體在 R134 的行為只靠讀碼與選項名稱核對，尚無像 R132 那樣的原生函式測試。
+- R135 的壓縮格式（逐圖層數值改為字串）與 `ItemPropertiesCompress` 本體的行為只靠讀碼與選項名稱核對，尚無像 R132 那樣的原生函式測試。
 - 本文件不代表所有 BC 版本的相容保證。
 
 ## 測試
 
-`test/r132.test.js`、`craft-lock.test.js`、`craft-restore.test.js`、`craft-key-upgrade.test.js`、`r132-craft-data.test.js` 使用 `test/fixtures/` 內的 R132 原生函式摘錄（附來源 SHA256）；物品穿戴與伺服器更新為測試替身。更新 BC 版本時須同步更新摘錄與 SHA256。`r134-heartlock.test.js` 直接執行 R134 的 `ItemPropertiesValidate` 原文（`fixtures/r134-validate.txt`，附 SHA256），`PropertyData` 為只含必要條目的替身。
+`test/r132.test.js`、`craft-lock.test.js`、`craft-restore.test.js`、`craft-key-upgrade.test.js`、`r132-craft-data.test.js` 使用 `test/fixtures/` 內的 R132 原生函式摘錄（附來源 SHA256）；物品穿戴與伺服器更新為測試替身。更新 BC 版本時須同步更新摘錄與 SHA256。`r135-validate.test.js` 直接執行 R135 的 `ItemPropertiesValidate` 原文（`fixtures/r135-validate.txt`，附 SHA256），`PropertyData` 為只含必要條目的替身；`r135-item-proxy.test.js` 執行 R135 原生的 Item Proxy handler（`fixtures/r135-item-proxy.txt`）。

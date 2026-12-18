@@ -1,6 +1,6 @@
 import { HEARTLOCK_NAME, HSLOCK_NAME } from '../features/heartlock/config.js';
 
-// R132 and R134 compatibility both need to recognise AFC's Heart Lock markers on a HighSecurityPadlock.
+// R132 compatibility needs to recognise AFC's Heart Lock markers on a HighSecurityPadlock.
 
 /** Item.Property keys AFC writes onto a HighSecurityPadlock to mark it as a Heart Lock.
  *  scripts/check-bc-compat.mjs compares them with BC's PropertyData. */

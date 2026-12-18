@@ -1,0 +1,21 @@
+// Native BC R135 Scripts/Item.js :: AppearanceItem._proxyHandler (#7048); the IIFE body is unchanged.
+// Every equipped item is a Proxy with this handler: assigning null/undefined to Asset, Color, Difficulty or
+// Property, and deleting any of them, throws a TypeError. Test runtime dependency (CommonHas) is supplied by the harness.
+// SHA256 (of the original `_proxyHandler: (() => { ... })(),` property text) 706a027af4bc7b0cc8d06e8d16bc45215924416e0b605a830a72211f76036f3d
+const AppearanceItemProxyHandler = (() => {
+		const watchedKeys = new Set(/** @type {const} */(["Asset", "Color", "Difficulty", "Property"]));
+		return {
+			set(target, propName, newValue, receiver) {
+				if (newValue == null && CommonHas(watchedKeys, propName)) {
+					throw new TypeError(`Cannot assign nullish values to the '${propName}' item property of '${target.Asset.Group.Name}/${target.Asset.Name}'`);
+				}
+				return Reflect.set(target, propName, newValue, receiver);
+			},
+			deleteProperty(target, propName) {
+				if (CommonHas(watchedKeys, propName)) {
+					throw new TypeError(`Cannot delete '${propName}' item property of '${target.Asset.Group.Name}/${target.Asset.Name}'`);
+				}
+				return Reflect.deleteProperty(target, propName);
+			},
+		};
+	})();
