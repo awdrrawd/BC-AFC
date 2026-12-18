@@ -50,7 +50,6 @@
   "InventoryWear": "C, AssetName, AssetGroup, ItemColor=null, Difficulty=null, MemberNumber=null, Craft=null, Refresh=true",
   "ItemPropertiesCompress": "item, options=undefined",
   "ItemPropertiesDecompress": "item, properties, options=undefined",
-  "ItemPropertiesValidate": "properties, asset, options=undefined",
   "LoginResponse": "C",
   "ServerBundledItemToAppearanceItem": "assetFamily, itemBundle, options=undefined",
   "ServerSend": "Message, ...args"

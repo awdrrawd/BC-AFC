@@ -4,7 +4,7 @@ name: BC compatibility
 # 來源預設為程式碼鏡像 awdrrawd/Bondage-College-Mirror 的 bondageclub 分支；可用儲存庫變數 BC_REPO_URL / BC_REF 覆蓋（見 docs/GitHub-Automation.md）。
 on:
   schedule:
-    - cron: '17 3 * * 1'
+    - cron: '11 22 * * 5' # 週六 06:11 Asia/Taipei，避開整點排程擁擠
   workflow_dispatch:
     inputs:
       ref:

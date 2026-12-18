@@ -39,7 +39,7 @@ export function findMissing(names, bcText) {
 }
 
 /** 取出 BC `PropertyData` 已登記的欄位名稱（`new PropertyDataEntry(` 與 `PropertyDataEntry.copyFrom(` 兩種寫法；
- *  `Key: undefined` 只是佔位，不算登記）。R134 起 ItemPropertiesValidate 只保留有登記的欄位。找不到這張表時回傳 null。 */
+ *  `Key: undefined` 只是佔位，不算登記）。找不到這張表時回傳 null。 */
 export function extractPropertyDataKeys(bcText) {
     const start = bcText.search(/\b(?:var|let|const)\s+PropertyData\s*=\s*\{/);
     if (start < 0) return null;
@@ -114,11 +114,9 @@ function reportProperties(bcText) {
     if (!registeredKeys) { console.error('找不到 BC 的 PropertyData；檢查腳本需要更新'); process.exit(2); }
     const { registered, unregistered } = classifyProperties(HEARTLOCK_PROPERTY_KEYS, registeredKeys);
     console.log(`PropertyData 已登記 ${registeredKeys.size} 個欄位`);
-    if (unregistered.length) {
-        console.log(`  · AFC 欄位尚未登記（由 compat/r134-heartlock.js 的 ItemPropertiesValidate 補丁保留）：${unregistered.join(', ')}`);
-    } else {
-        console.log('  · AFC 欄位全部已登記：可移除 compat/r134-heartlock.js 的 ItemPropertiesValidate 補丁');
-    }
+    // R135 的 ItemPropertiesValidate 對沒有 PropertyData 條目的欄位原樣放行，所以 AFC 標記不需要登記也不會被清掉；
+    // 這裡只提示尚未登記者，供 BC 之後改為拒絕未知欄位（原始碼 TODO）時提早發現。
+    if (unregistered.length) console.log(`  · AFC 欄位尚未登記於 PropertyData（R135 會原樣放行；若 BC 日後改為拒絕未知欄位須處理）：${unregistered.join(', ')}`);
     if (registered.length) console.log(`  · AFC 欄位已由 BC 登記：${registered.join(', ')}`);
 }
 

@@ -21,6 +21,14 @@ import {
 import { rebaselineCurseIfNeeded } from '../../compat/bcx-heartlock.js';
 import { onHeartLockEvent } from './events.js';
 
+// BC-R135-COMPAT: R135（#7048）起，裝備中的 Item 是 Proxy，對 Asset / Color / Difficulty / Property
+// 賦 null 或 undefined 會丟 TypeError。解鎖後只剩空殼的 Property 改成 `{}`（BC 自己也以 `{}` 表示沒有額外屬性），
+// 不再設成 undefined。
+function resetEmptyProperty(item) {
+    const keys = Object.keys(item.Property);
+    if (keys.length === 1 && keys[0] === 'Effect' && !item.Property.Effect?.length) item.Property = {};
+}
+
 // ── 解鎖輔助（直接操作 Property，繞過 InventoryUnlock hook 干擾）──
 /** 解除自己身上指定部位的心鎖。回傳是否確實解了一個心鎖。 */
 function _unlockSelfItem(gn, removeRestraint = false) {
@@ -33,9 +41,7 @@ function _unlockSelfItem(gn, removeRestraint = false) {
             if (typeof ValidationDeleteLock === 'function') ValidationDeleteLock(item.Property, false);
             delete item.Property.Name;
             delete item.Property.HeartLockId;
-            const keys = Object.keys(item.Property);
-            if (keys.length === 0 || (keys.length === 1 && keys[0] === 'Effect' && !item.Property.Effect?.length))
-                item.Property = undefined;
+            resetEmptyProperty(item);
             unlocked = true;
         }
     }
@@ -333,9 +339,7 @@ export function cleanHeartLockProperty(C, itemOrGrp) {
         if (!item?.Property || item.Property.LockedBy) return;
         if (item.Property.Name === HEARTLOCK_NAME) delete item.Property.Name;
         if (item.Property.HeartLockId !== undefined) delete item.Property.HeartLockId;
-        const keys = Object.keys(item.Property);
-        if (keys.length === 1 && keys[0] === 'Effect' && item.Property.Effect?.length === 0)
-            item.Property = undefined;
+        resetEmptyProperty(item);
     } catch (error) { reportError('lock: clean property', error); }
 }
 

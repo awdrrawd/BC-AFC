@@ -1,8 +1,6 @@
-// Native BC R135Beta2 excerpt for compatibility tests. Do not edit function bodies.
-// Source: Bondage-College-Mirror R135Beta2 snapshot (GameVersion "R135Beta2"; function unchanged in shape since R134,
-// R135 additionally resolves `lockAsset` and passes it to PropertyDataEntry.validate)
+// Native BC R135 Scripts/Item.js :: ItemPropertiesValidate; the function body is unchanged.
 // Test runtime dependencies are supplied by the harness.
-// Scripts/Item.js :: ItemPropertiesValidate SHA256 37d8eee962e985bd5f1583a9322a3817d63819cb3fee922e9719c0fc4c49ab6e
+// SHA256 51505f4dd7c7feec0e33fd59333cf771f3102921eefe82b0a26c53770dd4fb59
 function ItemPropertiesValidate(properties, asset, options=undefined) {
 	options ??= {};
 	const omit = new Set(options.omit ?? []);
@@ -33,8 +31,11 @@ function ItemPropertiesValidate(properties, asset, options=undefined) {
 	for (const [propName, propValue] of CommonEntries(properties)) {
 		/** @type {undefined | PropertyDataEntry<any>} */
 		const entry = PropertyData[propName];
-		if (!entry || omit.has(propName)) {
+		if (omit.has(propName)) {
+			continue;
+		} else if (!entry) {
 			// TODO: Consider bumping this to a (critical) error once `PropertyData` is complete
+			/** @type {Unknown<ItemProperties>} */(ret.value)[propName] = propValue;
 			continue;
 		}
 
