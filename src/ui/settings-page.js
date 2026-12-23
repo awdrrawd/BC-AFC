@@ -51,15 +51,17 @@ export const AFCSettingsUI = (() => {
         if (!priv) return;
 
         // 返回按鈕（setting.txt: x=1815 y=75 w=90 h=90）
-        DrawButton(1815, 75, 90, 90, "", "White", "Icons/Exit.png", "返回");
+        DrawButton(1815, 75, 90, 90, "", "White", "Icons/Exit.png", t('backBtn'));
         // 復原按鈕（與 Exit 按鈕相同樣式，無底色）
         DrawButton(1710, 75, 90, 90, "", "", "Icons/Reset.png", t('restoreTitle'));
-        // 初廠設定按鈕（復原左側）
+        // 原廠設定按鈕（復原左側）
         DrawButton(1605, 75, 90, 90, "", "", "Icons/Magic.png", t('factoryTitle'));
 
         // 標題（centerX=1000, y=90-150）
-        DrawText("Abundantia Florum ─Chromatica─", 1000, 120, "Black", "Gray");
-        DrawText(`v${MOD_VERSION}`, 1338, 137, "Gray", "");
+        const title = t('pageTitle');
+        DrawText(title, 1000, 120, "Black", "Gray");
+        // 版本號跟著標題寬度走（各語言標題長度不同）
+        DrawText(`v${MOD_VERSION}`, 1000 + MainCanvas.measureText(title).width / 2 + 50, 137, "Gray", "");
 
         // ── 左欄 ──────────────────────────────────────────────
 
@@ -218,10 +220,10 @@ export const AFCSettingsUI = (() => {
         DrawText(t('modalSub2'), 1000, by + 190, "#FF9999", "Black");
 
         DrawButton(bx + 120, by + bh - 80, 260, 55, t('confirmBtn'), "#9a1a1a", "");
-        DrawButton(bx + bw - 380, by + bh - 80, 260, 55, t('cancelBtn'), "White", "");
+        DrawButton(bx + bw - 380, by + bh - 80, 260, 55, t('dismissBtn'), "White", "");
     }
 
-    // ── 初廠設定確認彈窗 ──────────────────────────────────────
+    // ── 原廠設定確認彈窗 ──────────────────────────────────────
     const FRM = { bw: 900, bh: 320 };
     function _frmRect() {
         return { bx: (2000 - FRM.bw) / 2, by: (1000 - FRM.bh) / 2, bw: FRM.bw, bh: FRM.bh };
@@ -246,7 +248,7 @@ export const AFCSettingsUI = (() => {
         DrawText(t('factoryModalSub2'),  1000, by + 200, "#FF6666", "Black");
 
         DrawButton(bx + 120,      by + bh - 80, 280, 55, t('factoryConfirm'), "#9a1a1a", "");
-        DrawButton(bx + bw - 400, by + bh - 80, 280, 55, t('cancelBtn'),      "White",   "");
+        DrawButton(bx + bw - 400, by + bh - 80, 280, 55, t('dismissBtn'),      "White",   "");
     }
 
     let _restoreScrollL = 0;
@@ -354,7 +356,7 @@ export const AFCSettingsUI = (() => {
         DrawTextFit(msg, 1000, cy + 74, cw - 40, "White", "transparent");
         // 使用正確的 i18n key（確認復原，非確認解除）
         DrawButton(cx + 50,      cy + ch - 64, 240, 50, t('restoreConfirmBtn'), "#9a1a1a", "");
-        DrawButton(cx + cw - 290, cy + ch - 64, 240, 50, t('cancelBtn'),        "White",   "");
+        DrawButton(cx + cw - 290, cy + ch - 64, 240, 50, t('dismissBtn'),        "White",   "");
     }
 
     function _clickRestoreUI() {
@@ -427,7 +429,7 @@ export const AFCSettingsUI = (() => {
             return;  // 彈窗開著時攔截所有其他點擊
         }
 
-        // 初廠設定確認彈窗
+        // 原廠設定確認彈窗
         if (_factoryModal) {
             const { bx, by, bw, bh } = _frmRect();
             if (MouseIn(bx + 120, by + bh - 80, 280, 55)) {

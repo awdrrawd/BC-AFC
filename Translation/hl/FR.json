@@ -59,7 +59,7 @@
   "timerExpired": "Le {1} de {0} se dissout en une douce lueur à l'heure convenue.",
   "unlockDone": "{0} a déverrouillé le {2} de {1}.",
   "dbRestoreAnomaly": "⚠ Les données en ligne du HeartLock de {0} ont été anormalement perdues et restaurées depuis la sauvegarde locale pour : {1}. Si ce n'était pas vous, veuillez vérifier avec le propriétaire du verrou.",
-  "confirmLockRecovery": "Restore missing or different Heart Locks on {0}? You may not be able to unlock them yourself.",
+  "confirmLockRecovery": "Restaurer les cadenas cœur manquants ou différents sur {0} ? Vous ne pourrez peut-être pas les déverrouiller vous-même.",
   "craftLockTitle": "Inspecter le cadenas cœur fabriqué",
   "craftLockDuration": "Durée (minutes ; 0 désactive le minuteur)",
   "craftLockRemove": "Retirer l’objet à l’expiration",
@@ -68,5 +68,7 @@
   "craftLockCancel": "Annuler",
   "restoreFailed": "Le {1} sur {0} n'a pas pu être restauré automatiquement après plusieurs essais ; les tentatives sont arrêtées. Consultez la console et contactez le propriétaire du cadenas.",
   "applySendFailed": "Impossible d'envoyer les réglages du cadenas cœur à {0}. Le cadenas est posé, mais la minuterie et les autres réglages peuvent ne pas s'être appliqués ; rouvrez le panneau du cadenas pour les redéfinir.",
-  "unlockFailed": "Échec du déverrouillage. Le cadenas est toujours verrouillé ; veuillez réessayer."
+  "unlockFailed": "Échec du déverrouillage. Le cadenas est toujours verrouillé ; veuillez réessayer.",
+  "loadImage": "(Charger l'image)",
+  "loadImageFailed": "(Échec du chargement)"
 }

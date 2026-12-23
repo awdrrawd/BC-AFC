@@ -136,7 +136,7 @@ export function getPrivateSettings() {
 }
 
 /** 儲存私人設定。回傳是否成功。
- *  原資料無法解析時拒絕覆寫（保留原字串供修復；初廠設定可明確重置）；
+ *  原資料無法解析時拒絕覆寫（保留原字串供修復；原廠設定可明確重置）；
  *  同步拋錯時還原記憶體內的舊值，避免畫面與實際儲存不一致。 */
 export function savePrivateSettings(settings) {
     const es = Player?.ExtensionSettings;

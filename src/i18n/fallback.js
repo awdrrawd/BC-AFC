@@ -6,6 +6,9 @@
 import { L10N } from './l10n.js';
 
 const AFC_FALLBACK = {
+    "pageTitle": {"TW": "繁戀如花 ─繽紛─", "EN": "Abundantia Florum ─Chromatica─"},
+    "backBtn": {"TW": "返回", "EN": "Back"},
+    "dismissBtn": {"TW": "取消", "EN": "Cancel"},
     "daysCount": {"TW": "{0}天", "EN": "{0} d"},
     "totalDays": {"TW": "共{0}天", "EN": "total: {0} d"},
     "yearsCount": {"TW": "{0}年", "EN": "{0} yr"},
@@ -16,7 +19,7 @@ const AFC_FALLBACK = {
     "targetLoverLimit": {"TW": "{0} 的拓展戀人已達 {1} 人上限。", "EN": "{0} has reached the limit of {1} extended lovers."},
     "neverRecorded": {"TW": "從未記錄", "EN": "Never recorded"},
     "prefButton": {
-        "TW": "拓展戀人設定",
+        "TW": "AFC設定",
         "EN": "AFC Settings"
     },
     "notFriend": {
@@ -132,7 +135,7 @@ const AFC_FALLBACK = {
         "EN": "Accept"
     },
     "cancelBtn": {
-        "TW": "取消",
+        "TW": "拒絕",
         "EN": "Decline"
     },
     "panelTitle": {
@@ -180,8 +183,8 @@ const AFC_FALLBACK = {
         "EN": "(Under development)"
     },
     "ownerLock": {
-        "TW": "主人使用拓展鎖",
-        "EN": "Owner can use AFC Lock"
+        "TW": "主人使用拓展戀人鎖",
+        "EN": "Owner can use Extended Lover Lock"
     },
     "ownerLockSub": {
         "TW": "啟用後，你的主人也可以使用拓展戀人鎖",
@@ -196,7 +199,7 @@ const AFC_FALLBACK = {
         "EN": "Online indicator  OFF"
     },
     "onlineSub": {
-        "TW": "在自己的 Profile 顯示戀人是否在線（綠點）",
+        "TW": "在自己的個人資料頁顯示戀人是否在線（綠點）",
         "EN": "Show online status dots on your own Profile"
     },
     "dateMode": {
@@ -216,7 +219,7 @@ const AFC_FALLBACK = {
         "EN": "X years X months X days"
     },
     "vibeMsgLabel": {
-        "TW": "震動信息",
+        "TW": "震動訊息",
         "EN": "Vibe message"
     },
     "vibeMsgBcast": {
@@ -228,11 +231,11 @@ const AFC_FALLBACK = {
         "EN": "Sound effect"
     },
     "vibeMsgSubOn": {
-        "TW": "別人看的到，每60秒發送一次震動信息",
+        "TW": "別人看得到，每60秒發送一次震動訊息",
         "EN": "Others can see the vibe message every 60s"
     },
     "vibeMsgSubOff": {
-        "TW": "僅自己看的到，每60秒發送一次震動信息",
+        "TW": "僅自己看得到，每60秒發送一次震動訊息",
         "EN": "Only you see the vibe message every 60s"
     },
     "sevenDay": {
@@ -280,7 +283,7 @@ const AFC_FALLBACK = {
         "EN": "(Proposal sent, awaiting response.)"
     },
     "dEngage": {
-        "TW": "(向此人求訂婚。)",
+        "TW": "(向此人提出訂婚。)",
         "EN": "(Propose engagement.)"
     },
     "dEngageR": {
@@ -316,7 +319,7 @@ const AFC_FALLBACK = {
         "EN": "upgraded to extended [{0}]"
     },
     "toastLoaded": {
-        "TW": "🐈‍⬛ Abundantia Florum ─Chromatica─ v{0} 載入完成！",
+        "TW": "🐈‍⬛ 繁戀如花 ─繽紛─ v{0} 載入完成！",
         "EN": "🐈‍⬛ Abundantia Florum ─Chromatica─ v{0} loaded!"
     },
     "toastFail": {
@@ -324,11 +327,11 @@ const AFC_FALLBACK = {
         "EN": "🐈‍⬛ [AFC] Load failed. Please refresh the page."
     },
     "factoryTitle": {
-        "TW": "初廠設定",
+        "TW": "恢復原廠設定",
         "EN": "Factory Reset"
     },
     "factoryModalTitle": {
-        "TW": "將 AFC 回復初廠設定？",
+        "TW": "將 AFC 恢復原廠設定？",
         "EN": "Reset AFC to factory defaults?"
     },
     "factoryModalSub1": {
@@ -344,7 +347,7 @@ const AFC_FALLBACK = {
         "EN": "Confirm Reset"
     },
     "factoryDone": {
-        "TW": "🐈‍⬛ [AFC] AFC 已回復初廠設定。",
+        "TW": "🐈‍⬛ [AFC] AFC 已恢復原廠設定。",
         "EN": "🐈‍⬛ [AFC] AFC has been reset to factory defaults."
     },
     "settingsSaveFailed": {
@@ -352,7 +355,7 @@ const AFC_FALLBACK = {
         "EN": "🐈‍⬛ [AFC] Could not save settings, so the change was not applied. Your stored data was left untouched. Please check the browser console."
     },
     "factoryFailed": {
-        "TW": "🐈‍⬛ [AFC] 初廠設定未完全完成（失敗步驟：{0}），部分資料可能殘留。請查看 Console 後重試。",
+        "TW": "🐈‍⬛ [AFC] 恢復原廠設定未完全完成（失敗步驟：{0}），部分資料可能殘留。請查看 Console 後重試。",
         "EN": "🐈‍⬛ [AFC] Factory reset did not finish (failed steps: {0}). Some data may remain; check the console and try again."
     },
     "restoreTitle": {
@@ -396,11 +399,11 @@ const AFC_FALLBACK = {
         "EN": "Restored {0} lover(s)"
     },
     "dbMismatchLoss": {
-        "TW": "偵測到拓展戀人資料可能丟失（線上資料為空，但本機存有備份）。請至「拓展戀人設定 → 復原」確認要還原，或忽略（若這是新裝置）。",
+        "TW": "偵測到拓展戀人資料可能遺失（線上資料為空，但本機存有備份）。請至「AFC設定 → 復原」確認要還原，或忽略（若這是新裝置）。",
         "EN": "Extended-lover data may be lost (online list is empty but a local backup exists). Open AFC Settings → Restore to recover, or ignore if this is a new device."
     },
     "dbMismatchDiff": {
-        "TW": "偵測到線上拓展戀人資料與本機備份不一致。請至「拓展戀人設定 → 復原」自行確認，系統不會自動覆蓋任何一方。",
+        "TW": "偵測到線上拓展戀人資料與本機備份不一致。請至「AFC設定 → 復原」自行確認，系統不會自動覆蓋任何一方。",
         "EN": "Your online extended-lover list differs from the local backup. Open AFC Settings → Restore to reconcile manually; nothing is overwritten automatically."
     },
     "becameLovers": {
@@ -408,19 +411,21 @@ const AFC_FALLBACK = {
         "EN": "{0} (#{1}) and {2} (#{3}) became extended lovers."
     },
     "upgradedEngaged": {
-        "TW": "{0} (#{1}) 與 {2} (#{3}) 升格為拓展 [訂婚]。",
+        "TW": "{0} (#{1}) 與 {2} (#{3}) 的拓展戀人關係升級為 [訂婚]。",
         "EN": "{0} (#{1}) and {2} (#{3}) upgraded their extended relationship to [engaged]."
     },
     "upgradedMarried": {
-        "TW": "{0} (#{1}) 與 {2} (#{3}) 升格為拓展 [結婚]。",
+        "TW": "{0} (#{1}) 與 {2} (#{3}) 的拓展戀人關係升級為 [結婚]。",
         "EN": "{0} (#{1}) and {2} (#{3}) upgraded their extended relationship to [married]."
     }
 };
 const HL_FALLBACK = {
+    "loadImage": {"TW": "(載入圖片)", "EN": "(Load image)"},
+    "loadImageFailed": {"TW": "(無法載入)", "EN": "(Failed to load)"},
     "craftLockTitle": {"TW": "檢查製作品心鎖", "EN": "Inspect crafted Heart Lock"},
     "craftLockDuration": {"TW": "上鎖時間（分鐘，0 表示不計時）", "EN": "Lock duration (minutes; 0 disables the timer)"},
     "craftLockRemove": {"TW": "到期時一併移除道具", "EN": "Remove the item when the timer expires"},
-    "craftLockHint": {"TW": "在心鎖分頁保存設定，再按製作畫面的確認按鈕保存製作品。計時表示使用後的鎖定時長，從實際上鎖開始。", "EN": "Save settings in the lock tabs, then confirm the recipe. The timer represents the duration after use and starts when the item is locked."},
+    "craftLockHint": {"TW": "在心鎖分頁儲存設定，再按製作畫面的確認按鈕儲存製作品。計時表示使用後的鎖定時長，從實際上鎖開始。", "EN": "Save settings in the lock tabs, then confirm the recipe. The timer represents the duration after use and starts when the item is locked."},
     "craftLockSave": {"TW": "套用鎖設定", "EN": "Apply lock settings"},
     "craftLockCancel": {"TW": "取消", "EN": "Cancel"},
 
@@ -450,7 +455,7 @@ const HL_FALLBACK = {
         "EN": "♥ Unlock Confirm ♥"
     },
     "unlockWarn1": {
-        "TW": "解鎖後，所有設定（筆記、計時器、震動設定）將永久刪除，",
+        "TW": "解鎖後，所有設定（筆記、計時器、震動設定）將永久刪除。",
         "EN": "Unlocking will permanently delete all settings (notes, timer, vibe)."
     },
     "unlockWarn2": {
@@ -462,7 +467,7 @@ const HL_FALLBACK = {
         "EN": "Lock owner:"
     },
     "unlockNoRight": {
-        "TW": "只有鎖主或與穿戴者的戀人才能解鎖。",
+        "TW": "只有鎖主或穿戴者的戀人才能解鎖。",
         "EN": "Only the lock owner or the wearer's lovers can unlock."
     },
     "unlockConfirm": {
@@ -578,7 +583,7 @@ const HL_FALLBACK = {
         "EN": "Member #:"
     },
     "lockedLabel": {
-        "TW": "鎖定：",
+        "TW": "上鎖時間：",
         "EN": "Locked:"
     },
     "vibeLabel": {
@@ -646,7 +651,7 @@ const HL_FALLBACK = {
         "EN": "{0}'s {1} protection is temporarily disabled. Please contact the lock owner."
     },
     "pendingRestore": {
-        "TW": "{0}身上的{1}因相依物件（如 Echo 拘束）尚未載入而無法復原，將於下次登入或刷新遊戲後自動嘗試。",
+        "TW": "{0}身上的{1}因相依物件（如 Echo 拘束）尚未載入而無法復原，將於下次登入或重新整理頁面後自動嘗試。",
         "EN": "The {1} on {0} cannot be restored yet because a dependent item (e.g. an Echo restraint) has not loaded. It will retry on next login or page refresh."
     },
     "timerExpired": {
