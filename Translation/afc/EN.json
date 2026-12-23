@@ -40,7 +40,7 @@
   "enableAFCSub": "Extended Lovers",
   "elLock": "Extended Lover Lock",
   "elLockSub": "(Under development)",
-  "ownerLock": "Owner can use AFC Lock",
+  "ownerLock": "Owner can use Extended Lover Lock",
   "ownerLockSub": "When enabled, your owner may also apply the Extended Lover Lock",
   "onlineOn": "Online indicator  ON",
   "onlineOff": "Online indicator  OFF",
@@ -107,5 +107,8 @@
   "targetLoverLimit": "{0} has reached the limit of {1} extended lovers.",
   "neverRecorded": "Never recorded",
   "settingsSaveFailed": "🐈‍⬛ [AFC] Could not save settings, so the change was not applied. Your stored data was left untouched. Please check the browser console.",
-  "factoryFailed": "🐈‍⬛ [AFC] Factory reset did not finish (failed steps: {0}). Some data may remain; check the console and try again."
+  "factoryFailed": "🐈‍⬛ [AFC] Factory reset did not finish (failed steps: {0}). Some data may remain; check the console and try again.",
+  "pageTitle": "Abundantia Florum ─Chromatica─",
+  "backBtn": "Back",
+  "dismissBtn": "Cancel"
 }

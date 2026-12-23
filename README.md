@@ -85,7 +85,7 @@ import(`https://awdrrawd.github.io/BC-AFC/assets/main.js?v=${Date.now()}`);
 
 ## ⚙️ 設定 · Settings
 
-BC **偏好設定 → EL Settings（拓展戀人設定）**：
+BC **偏好設定 → AFC Settings（AFC設定）**：
 
 | 設定 | 說明 |
 |---|---|

@@ -59,7 +59,7 @@
   "timerExpired": "Das {1} von {0} löst sich in sanftes Licht auf, als der vereinbarte Moment kommt.",
   "unlockDone": "{0} hat {2} von {1} entsperrt.",
   "dbRestoreAnomaly": "⚠ {0}s HeartLock-Onlinedaten gingen unerwartet verloren und wurden aus der lokalen Sicherung wiederhergestellt für: {1}. Falls du das nicht warst, wende dich bitte an den Schlossbesitzer.",
-  "confirmLockRecovery": "Restore missing or different Heart Locks on {0}? You may not be able to unlock them yourself.",
+  "confirmLockRecovery": "Fehlende oder abweichende Herzschlösser an {0} wiederherstellen? Möglicherweise kannst du sie nicht selbst entsperren.",
   "craftLockTitle": "Herzschloss des gefertigten Gegenstands prüfen",
   "craftLockDuration": "Sperrdauer (Minuten; 0 ohne Timer)",
   "craftLockRemove": "Gegenstand nach Ablauf entfernen",
@@ -68,5 +68,7 @@
   "craftLockCancel": "Abbrechen",
   "restoreFailed": "{1} an {0} konnte nach mehreren Versuchen nicht automatisch wiederhergestellt werden; weitere Versuche wurden gestoppt. Konsole prüfen und den Schlossbesitzer kontaktieren.",
   "applySendFailed": "Die Herzschloss-Einstellungen konnten nicht an {0} gesendet werden. Das Schloss ist angelegt, aber Timer und weitere Einstellungen sind eventuell nicht wirksam; bitte im Schlosspanel erneut einstellen.",
-  "unlockFailed": "Entsperren fehlgeschlagen. Das Schloss ist weiterhin verschlossen; bitte erneut versuchen."
+  "unlockFailed": "Entsperren fehlgeschlagen. Das Schloss ist weiterhin verschlossen; bitte erneut versuchen.",
+  "loadImage": "(Bild laden)",
+  "loadImageFailed": "(Laden fehlgeschlagen)"
 }

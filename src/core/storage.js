@@ -8,7 +8,7 @@ import { toast } from '../util/toast.js';
 import { chatLocalNotice } from '../util/util.js';
 import { clearAllLocks } from '../features/heartlock/lock.js';
 
-// 初廠設定：解除所有戀人關係、破壞所有戀人鎖、重置設定。不可逆，僅由 UI 確認後呼叫。
+// 原廠設定：解除所有戀人關係、破壞所有戀人鎖、重置設定。不可逆，僅由 UI 確認後呼叫。
 // 每一步獨立執行並記錄成敗：某一步失敗不會讓後面的步驟靜默中斷，結束時依結果提示。
 // 回傳是否全部成功。
 export function factoryReset() {
@@ -48,11 +48,11 @@ export function factoryReset() {
     step('sync-shared', () => { ServerAccountUpdate?.QueueData?.({ OnlineSharedSettings: Player.OnlineSharedSettings }, true); });
 
     if (failed.length) {
-        console.error(`🐈‍⬛ [AFC] ❌ 初廠設定未完全完成，失敗步驟：${failed.join(', ')}`);
+        console.error(`🐈‍⬛ [AFC] ❌ 原廠設定未完全完成，失敗步驟：${failed.join(', ')}`);
         step('notify', () => toast(t('factoryFailed', failed.join(', ')), 10000, "#e53935"));
         return false;
     }
-    console.warn("🐈‍⬛ [AFC] ⚠️ 已執行初廠設定（戀人關係解除、所有戀人鎖破壞、設定重置）");
+    console.warn("🐈‍⬛ [AFC] ⚠️ 已執行原廠設定（戀人關係解除、所有戀人鎖破壞、設定重置）");
     try { toast(t('factoryDone'), 8000, "#e53935"); } catch (error) { reportError('factoryReset: toast', error); }
     try { chatLocalNotice(t('factoryDone')); } catch (error) { reportError('factoryReset: chat notice', error); }
     return true;

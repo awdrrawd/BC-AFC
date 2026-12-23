@@ -40,8 +40,8 @@
   "enableAFCSub": "Erweiterte Liebhaber",
   "elLock": "Erweitertes-Liebhaber-Schloss",
   "elLockSub": "(In Entwicklung)",
-  "ownerLock": "Besitzer darf AFC-Schloss nutzen",
-  "ownerLockSub": "Wenn aktiviert, darf auch dein Besitzer das Erweitertes-Liebhaber-Schloss anlegen",
+  "ownerLock": "Besitzer darf das Erweiterte-Liebhaber-Schloss nutzen",
+  "ownerLockSub": "Wenn aktiviert, darf auch dein Besitzer das Erweiterte-Liebhaber-Schloss anlegen",
   "onlineOn": "Online-Anzeige  EIN",
   "onlineOff": "Online-Anzeige  AUS",
   "onlineSub": "Online-Status-Punkte im eigenen Profil anzeigen",
@@ -103,9 +103,12 @@
   "monthsCount": "{0} Mon.",
   "relationshipDuration": "Zusammen seit {0}",
   "profilePage": "{0}/{1}",
-  "loverLimit": "Das Limit beträgt {0} erweiterte Partner, einschließlich ausstehender gesendeter Anfragen.",
-  "targetLoverLimit": "{0} hat das Limit von {1} erweiterten Partnern erreicht.",
+  "loverLimit": "Das Limit beträgt {0} erweiterte Liebhaber, einschließlich ausstehender gesendeter Anfragen.",
+  "targetLoverLimit": "{0} hat das Limit von {1} erweiterten Liebhabern erreicht.",
   "neverRecorded": "Nie erfasst",
   "settingsSaveFailed": "🐈‍⬛ [AFC] Einstellungen konnten nicht gespeichert werden; die Änderung wurde nicht übernommen. Die vorhandenen Daten blieben unverändert. Bitte die Browser-Konsole prüfen.",
-  "factoryFailed": "🐈‍⬛ [AFC] Das Zurücksetzen wurde nicht vollständig abgeschlossen (fehlgeschlagene Schritte: {0}). Es können Daten übrig sein; Konsole prüfen und erneut versuchen."
+  "factoryFailed": "🐈‍⬛ [AFC] Das Zurücksetzen wurde nicht vollständig abgeschlossen (fehlgeschlagene Schritte: {0}). Es können Daten übrig sein; Konsole prüfen und erneut versuchen.",
+  "pageTitle": "Abundantia Florum ─Chromatica─",
+  "backBtn": "Zurück",
+  "dismissBtn": "Abbrechen"
 }

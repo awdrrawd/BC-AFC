@@ -25,11 +25,11 @@ export function renderNoteWithImages(text, container) {
         aLink.href = url; aLink.target = '_blank';
         const embedBtn = hlEl('button',
                               `background:none;border:1px solid ${CC.border};color:${CC.acc};cursor:pointer;font-size:.85em;padding:.1em .4em;margin-left:.3em;border-radius:3px;`,
-                              '(載入圖片)');
+                              T('loadImage'));
         embedBtn.onclick = () => {
             const img = document.createElement('img');
             img.src = url; img.style.cssText = 'max-width:100%;display:block;margin:.4em 0;border-radius:4px;';
-            img.onerror = () => { img.alt = '(無法載入)'; };
+            img.onerror = () => { img.alt = T('loadImageFailed'); };
             wrap.innerHTML = ''; wrap.appendChild(img);
         };
         wrap.appendChild(aLink); wrap.appendChild(embedBtn);

@@ -40,7 +40,7 @@
   "enableAFCSub": "Amants étendus",
   "elLock": "Verrou d'amant étendu",
   "elLockSub": "(En développement)",
-  "ownerLock": "Le propriétaire peut utiliser le verrou AFC",
+  "ownerLock": "Le propriétaire peut utiliser le verrou d'amant étendu",
   "ownerLockSub": "Si activé, votre propriétaire peut aussi appliquer le verrou d'amant étendu",
   "onlineOn": "Indicateur en ligne  ON",
   "onlineOff": "Indicateur en ligne  OFF",
@@ -103,9 +103,12 @@
   "monthsCount": "{0} mois",
   "relationshipDuration": "Ensemble depuis {0}",
   "profilePage": "{0}/{1}",
-  "loverLimit": "La limite est de {0} partenaires étendus, demandes envoyées en attente comprises.",
-  "targetLoverLimit": "{0} a atteint la limite de {1} partenaires étendus.",
+  "loverLimit": "La limite est de {0} amants étendus, demandes envoyées en attente comprises.",
+  "targetLoverLimit": "{0} a atteint la limite de {1} amants étendus.",
   "neverRecorded": "Jamais enregistré",
   "settingsSaveFailed": "🐈‍⬛ [AFC] Impossible d'enregistrer les paramètres ; la modification n'a pas été appliquée et les données existantes sont intactes. Consultez la console du navigateur.",
-  "factoryFailed": "🐈‍⬛ [AFC] La réinitialisation n'a pas abouti (étapes en échec : {0}). Des données peuvent subsister ; consultez la console puis réessayez."
+  "factoryFailed": "🐈‍⬛ [AFC] La réinitialisation n'a pas abouti (étapes en échec : {0}). Des données peuvent subsister ; consultez la console puis réessayez.",
+  "pageTitle": "Abundantia Florum ─Chromatica─",
+  "backBtn": "Retour",
+  "dismissBtn": "Annuler"
 }
