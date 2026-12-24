@@ -3,6 +3,7 @@
 //  戀人資料 CRUD + 查詢 + 最後見面 + 自動解除
 // ════════════════════════════════════════
 
+import { debugLog } from '../../util/debug.js';
 import { STAGE, MAX_AFC_LOVERS } from '../../core/config.js';
 import { loversPrivateRoom, setLastKnownLoverCount, pendingOutgoing, pendingRestoreOut } from '../../core/state.js';
 import { getSharedSettings, saveSharedSettings } from '../../core/settings.js';
@@ -42,7 +43,7 @@ export function addLover(memberNumber, name, stage = STAGE.DATING) {
     if (!canAddLover(normalized.memberNumber)) return false;
     s.lovers.push(normalized);
     commitLovers(s);
-    console.log("🐈‍⬛ [AFC] ✅ 新增戀人:", name, memberNumber);
+    debugLog("🐈‍⬛ [AFC] ✅ 新增戀人:", name, memberNumber);
     return true;
 }
 

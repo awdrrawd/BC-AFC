@@ -3,8 +3,6 @@
 //  上鎖 / 編輯 / 解鎖 權限判斷（讀穿戴者的 OnlineSharedSettings.AFC.lockPerms）
 // ════════════════════════════════════════
 
-import { log } from './util.js';
-
 /**
  * 判斷 Player 是否能對 ch 上鎖。
  * 讀穿戴者 ch 的 OnlineSharedSettings（公開資料，伺服器直接提供）。
@@ -22,10 +20,7 @@ export function isAllowedToLock(ch) {
         if (ownerNum != null && Number(ownerNum) === meNum) return true;
     }
 
-    if (!lockPerms?.enableAFCLock) {
-        log(`isAllowedToLock: ❌ enableAFCLock=false (ch=${ch.MemberNumber})`);
-        return false;
-    }
+    if (!lockPerms?.enableAFCLock) return false;
 
     // 優先使用 AFC 合併 API（若已載入）
     if (typeof window.Liko?.AFC?.canUseHeartLock === 'function')

@@ -3,6 +3,7 @@
 //  AFC 擴展設定頁面（仿 EchoCache 風格）+ 偏好設定頁註冊
 // ════════════════════════════════════════
 
+import { debugLog } from '../util/debug.js';
 import { MOD_VERSION } from '../core/config.js';
 import { AFC_ICON } from '../core/icon.js';
 import {
@@ -582,5 +583,5 @@ export function registerSettingsUI() {
         unload: () => AFCSettingsUI.unload(),
         exit:   () => AFCSettingsUI.exit(),
     });
-    console.log(`🐈‍⬛ [AFC] ✅ 擴展設定頁面已注冊 (${btnText})`);
+    debugLog(`🐈‍⬛ [AFC] ✅ 擴展設定頁面已注冊 (${btnText})`);
 }

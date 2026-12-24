@@ -58,7 +58,7 @@ R132 將穿戴中的 Craft 改為精簡資料（#6561），#6653 補上 `Invento
 上鎖或還原後重新蓋章 BCX 的 curse 基準，避免心鎖額外 Property（`Name` / `HeartLockId` / `ExclusiveUnlock`）被 BCX `curseTick` 判為改動而反覆還原洗版。無 BCX 時所有呼叫為 no-op。
 
 ### 9. R135 核對（`GameVersion = "R135"`）
-對照 R135 正式版原始碼與 CHANGELOG 逐項核對；全部 55 個 hook 目標存在，參數列記錄於 `scripts/bc-hook-signatures.json`。
+對照 R135 正式版原始碼與 CHANGELOG 逐項核對；全部 hook 目標存在，參數列記錄於 `scripts/bc-hook-signatures.json`。
 
 - **Item 是 Proxy（#7048）**：對 `Asset`／`Color`／`Difficulty`／`Property` 賦 `null`／`undefined` 或 `delete` 會丟 `TypeError`。解鎖後只剩空殼的 `Property` 一律改設 `{}`（`lock.js` 的 `resetEmptyProperty`）。測試以 R135 原生 handler 驗證（`test/fixtures/r135-item-proxy.txt`）。
 - **`ItemPropertiesValidate`**：R134 起被 `ExtendedItemInit`、`ValidationSanitizeProperties`、`ItemPropertiesDecompress` 呼叫並覆寫 `Item.Property`。R135 正式版對沒有 `PropertyData` 條目的欄位**原樣放行**（原始碼 TODO 仍在），`Name`／`HeartLockId`／`ExclusiveUnlock` 因此不會被清掉，不需要專用 hook。`test/r135-validate.test.js` 以原生函式文字驗證；若 BC 日後改為拒絕未知欄位，該測試會失敗。

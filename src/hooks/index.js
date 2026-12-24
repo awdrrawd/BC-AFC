@@ -2,6 +2,7 @@
 //  AFC hooks 與共用訊息通道入口
 // ════════════════════════════════════════
 
+import { debugLog } from '../util/debug.js';
 import { reportError } from '../util/report.js';
 import {
     loversPrivateRoom,
@@ -156,5 +157,5 @@ export function setupHooks(registry) {
         return next(args);
     });
 
-    console.log("🐈‍⬛ [AFC] ✅ Hooks 設置完成");
+    debugLog("🐈‍⬛ [AFC] ✅ Hooks 設置完成");
 }

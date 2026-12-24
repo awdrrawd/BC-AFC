@@ -4,6 +4,7 @@
 // served at https://awdrrawd.github.io/BC-AFC/<name>.png
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
+import { buildArchitecture } from './build-architecture.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -27,8 +28,6 @@ rmSync(root + 'public/Translation/', { recursive: true, force: true });
 copyInto('Translation/afc/', 'public/Translation/afc/', n => n.endsWith('.json'));
 copyInto('Translation/hl/', 'public/Translation/hl/', n => n.endsWith('.json'));
 
-// 互動式架構圖：隨 Pages 一併發布
+// 互動式架構圖：依實際檔案清單產生，隨 Pages 一併發布
 // https://awdrrawd.github.io/BC-AFC/docs/afc-architecture.html
-mkdirSync(root + 'public/docs/', { recursive: true });
-copyFileSync(root + 'docs/afc-architecture.html', root + 'public/docs/afc-architecture.html');
-console.log('🐈‍⬛ [AFC] docs/afc-architecture.html -> public/docs/');
+buildArchitecture(root);

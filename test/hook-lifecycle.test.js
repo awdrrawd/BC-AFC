@@ -30,7 +30,7 @@ test('registry releases hooks once and cancels timers in disposed scopes', t => 
 function profileRuntime() {
     const hooks = {};
     const c = vm.createContext({
-        reportError, console: { log() {}, error() {} },
+        reportError, console: { log() {}, error() {} }, debugLog() {},
         installRelationshipVisualHooks() {}, installRelationshipDialogHooks() {}, registerSocketListener() {},
         CurrentScreen: 'InformationSheet', profilePageFresh: true, Player: { MemberNumber: 1 },
         getCurrentViewingCharacter: () => null,

@@ -1,0 +1,189 @@
+[
+  {
+    "group": "核心",
+    "name": "啟動與初始化",
+    "desc": "main.js 建立 window.Liko.AFC 與重複載入守衛，再動態載入 app.js；core-init 分兩階段初始化（載入期與登入後），登入後才處理設定資料與帳號驗證。",
+    "rest": "src/*.js,src/core/*.js",
+    "branches": [
+      ["Bootstrap","入口與重複載入守衛","src/main.js,src/app.js"],
+      ["Config","常數、上限與版本","src/core/config.js,src/core/icon.js"],
+      ["Init","兩階段初始化","src/core/core-init.js"],
+      ["Commands","聊天指令 /afc-*","src/core/commands.js,src/util/debug.js"],
+      ["Docs","模組邊界與流程","docs/architecture.md"]
+    ]
+  },
+  {
+    "group": "核心",
+    "name": "Hooks 與通道派送",
+    "desc": "所有 bcModSdk Hook 集中在 hooks/，經 registry 登記以便整批釋放；ChatRoomMessage 只有一個中央 Hook，依序派送給 L10N、Heart Lock 與 AFC Beep。",
+    "rest": "src/hooks/*.js",
+    "branches": [
+      ["Entry","統一安裝入口","src/hooks/index.js"],
+      ["Registry","hook、interval、timeout 與 scope 釋放","src/hooks/registry.js,src/hooks/lifecycle.js"],
+      ["Message","ChatRoomMessage 中央派送","src/hooks/chat-message-channel.js"],
+      ["Room","房內角色資料載入後對帳","src/hooks/room-sync.js"],
+      ["Visual","關係標籤與圖示繪製","src/hooks/relationship-visual.js"],
+      ["Tests","房間同步","test/room-sync.test.js"]
+    ]
+  },
+  {
+    "group": "關係",
+    "name": "拓展戀人資料與規則",
+    "desc": "戀人模型驗證與正規化、唯一寫入入口（上限 20 人，等待中的申請預留名額）、申請生命週期與房內對帳。",
+    "rest": "src/features/relationships/*.js",
+    "branches": [
+      ["Model","MemberNumber、日期與清單正規化","src/features/relationships/lover-model.js"],
+      ["Service","新增、更新、移除、替換戀人","src/features/relationships/lovers.js"],
+      ["Requests","送出、倒數、接受、拒絕與過期","src/features/relationships/request-manager.js"],
+      ["Reconcile","補齊不對稱關係","src/features/relationships/reconcile.js"],
+      ["Tests","模型與上限","test/lover-model.test.js,test/lover-limit.test.js"]
+    ]
+  },
+  {
+    "group": "關係",
+    "name": "關係互動流程",
+    "desc": "申請（3 分鐘有效、60 秒冷卻）、升格（每階段滿 7 天）、關係恢復與解除；介面為對話選單與確認視窗。設定頁名單的解除需超過 7 天沒見面。",
+    "branches": [
+      ["Dialog","對話選單入口","src/features/relationships/dialog.js"],
+      ["Propose","提出申請與接受","src/features/relationships/propose.js"],
+      ["Stage","訂婚與結婚升格","src/features/relationships/stage.js"],
+      ["Restore","關係恢復與備份復原","src/features/relationships/restore.js,src/features/relationships/backup-restore.js"],
+      ["Breakup","解除關係與通知","src/features/relationships/breakup.js"],
+      ["UI","申請與確認視窗","src/ui/relationships/proposal.js,src/ui/confirmation.js,src/ui/relationships/dialog-icon.js"]
+    ]
+  },
+  {
+    "group": "關係",
+    "name": "Profile 面板與設定頁",
+    "desc": "在他人個人資料頁展開拓展戀人面板（每頁 10 人、最多 20 人），並提供 window.Liko.AFC 供其他插件疊加按鈕；設定頁包含各項開關與戀人名單。",
+    "rest": "src/ui/**/*.js",
+    "branches": [
+      ["Profile","戀人面板與區塊座標","src/ui/relationships/profile.js"],
+      ["Settings","EL Settings 設定頁","src/ui/settings-page.js"],
+      ["Tests","分頁","test/profile-pagination.test.js,test/relation-dots.test.js,test/dialog-injection.test.js"],
+      ["Docs","公開 API 與 Profile 面板契約","docs/Public-API.md"]
+    ]
+  },
+  {
+    "group": "資料與通訊",
+    "name": "資料與持久化",
+    "desc": "ExtensionSettings 是主資料，OnlineSharedSettings 只發布副本、不反向覆蓋；執行期狀態集中管理，不是第二份持久資料。屬於其他帳號或損壞的資料絕不覆寫。",
+    "branches": [
+      ["State","relationRuntime 執行期狀態","src/core/state.js"],
+      ["Settings","設定存取與公開副本","src/core/settings.js"],
+      ["Storage","AFC_Data 讀寫與初始化","src/core/storage.js"],
+      ["Backup","舊備份唯讀來源","src/core/lover-backup.js"],
+      ["Tests","持久化與安全","test/persistence.test.js"],
+      ["Docs","資料保存規則","docs/Storage.md"]
+    ]
+  },
+  {
+    "group": "資料與通訊",
+    "name": "網路與通道",
+    "desc": "AFC::Beep（Hidden、頂層 Target 1 對 1，只信伺服器 Sender）、AccountBeep 房名分享、HeartLock::* 與 OnlineSharedSettings 公開副本；關鍵訊息重送到 ACK，接收端冪等去重。",
+    "rest": "src/net/*.js",
+    "branches": [
+      ["Hidden","Hidden 訊息與可靠傳輸","src/net/hidden-beep.js"],
+      ["Beep","AFC Beep 與路由","src/net/beep.js,src/net/beep-router.js"],
+      ["Heart Lock","HeartLock 訊息收發","src/net/heartlock.js"],
+      ["Room","戀人房名分享","src/net/roomname.js,src/net/online.js"],
+      ["Socket","ServerSocket 單一 dispatcher","src/core/socket.js"],
+      ["Tests","Sender 與安全","test/security.test.js"]
+    ]
+  },
+  {
+    "group": "Heart Lock",
+    "name": "Heart Lock 核心",
+    "desc": "鎖具套用、權限（唯一來源）、驗證、完整快照、防脫逃與冷卻、計時與震動。以獨立 registry scope 啟動，可功能級回滾。",
+    "rest": "src/features/heartlock/*.js",
+    "branches": [
+      ["Config","心鎖常數與版本","src/features/heartlock/config.js"],
+      ["Init","啟動與生命週期","src/features/heartlock/init.js"],
+      ["Permissions","戀人與主人權限","src/features/heartlock/permissions.js"],
+      ["Lock","鎖具套用與完整性檢查","src/features/heartlock/lock.js,src/features/heartlock/events.js"],
+      ["Protection","防脫逃與衝突冷卻","src/features/heartlock/protection.js"],
+      ["Timer","到期解鎖與震動","src/features/heartlock/timer.js,src/features/heartlock/vibe.js"],
+      ["Snapshot","完整快照","src/features/heartlock/snapshot.js"],
+      ["Validate","時間與部位驗證","src/features/heartlock/validate.js,src/features/heartlock/util.js"],
+      ["State","鎖狀態與保存","src/features/heartlock/state.js,src/features/heartlock/storage.js"],
+      ["Tests","生命週期與驗證","test/heartlock-lifecycle.test.js,test/heartlock-validate.test.js,test/heartlock-util.test.js"]
+    ]
+  },
+  {
+    "group": "Heart Lock",
+    "name": "Heart Lock Craft 範本",
+    "desc": "在 BC 製作介面為製作品預設心鎖參數，使用時才實際上鎖；清單先過原生 DialogCanUseCraftedItem，再驗證權限，實際使用時再驗證一次。",
+    "rest": "src/features/heartlock/crafting/*.js",
+    "branches": [
+      ["Editor","原生 90×90 檢查鎖按鈕與面板入口","src/ui/heartlock/craft-editor.js"],
+      ["Hooks","清單可見性、圖示、序列化、穿戴事件","src/hooks/heartlock/crafting.js"],
+      ["Recipes","配方識別、槽位綁定","src/features/heartlock/crafting/recipes.js"],
+      ["Settings","白名單設定與相對計時","src/features/heartlock/crafting/settings.js"],
+      ["Draft","共用面板導向本地草稿","src/features/heartlock/crafting/draft-config.js"],
+      ["Craft","Craft 還原","src/features/heartlock/craft.js"],
+      ["Tests","範本、還原與鑰匙升級","test/craft-lock.test.js,test/craft-restore.test.js,test/craft-key-upgrade.test.js"]
+    ]
+  },
+  {
+    "group": "Heart Lock",
+    "name": "Heart Lock 介面",
+    "desc": "DOM 面板五個分頁：總覽、筆記、計時器、控制、解鎖；其他玩家鎖具的細節只在開啟面板時以請求取得。",
+    "rest": "src/ui/heartlock/**/*.js,src/hooks/heartlock/*.js",
+    "branches": [
+      ["Panel","面板與共用輔助","src/ui/heartlock/panel.js,src/ui/heartlock/helpers.js"],
+      ["Tabs","分頁","src/ui/heartlock/tabs/*.js"],
+      ["Note","筆記與圖片內嵌","src/ui/heartlock/note.js"],
+      ["Date","日期選擇器","src/ui/heartlock/datepicker.js"],
+      ["Hooks","圖示與高潮事件","src/hooks/heartlock/index.js,src/hooks/heartlock/orgasm.js"],
+      ["Outfit","服裝工具整合 API","src/features/heartlock/outfit-api.js"]
+    ]
+  },
+  {
+    "group": "Heart Lock",
+    "name": "移除保護與相容",
+    "desc": "R132 的移除入口、屬性壓縮與 Craft 精簡資料的適配，以及與 BCX 詛咒共存。相容模組可獨立移除的只有 r132-craft。",
+    "rest": "src/compat/*.js",
+    "branches": [
+      ["Removal","InventoryRemoveItems 入口保護","src/hooks/heartlock/removal.js"],
+      ["R132 Lock","屬性壓縮適配","src/compat/r132-heartlock.js"],
+      ["Markers","AFC 屬性標記清單","src/compat/heartlock-markers.js"],
+      ["R132 Craft","Craft 資料補齊（可移除）","src/compat/r132-craft.js"],
+      ["BCX","詛咒基準重新蓋章","src/compat/bcx-heartlock.js"],
+      ["Tests","R132、R135 與 Craft 資料","test/r132.test.js,test/r132-craft-data.test.js,test/r135-*.test.js"],
+      ["Docs","相容機制與限制","docs/r132-compatibility.md"]
+    ]
+  },
+  {
+    "group": "翻譯與維護",
+    "name": "翻譯系統",
+    "desc": "AFC 與 Heart Lock 共用一套跨插件引擎（命名空間 afc 與 hl）；UI 字串只有自己看到，聊天 L10N 送出英文底本加標記，接收端依自己的語言改寫。",
+    "rest": "src/i18n/*.js,src/util/*.js",
+    "branches": [
+      ["Entry","翻譯入口","src/i18n/i18n.js"],
+      ["Engine","共用引擎","src/i18n/engine.js"],
+      ["L10N","聊天在地化","src/i18n/l10n.js"],
+      ["Fallback","打包 EN／TW 字庫的離線後備","src/i18n/fallback.js"],
+      ["Dictionary","七語系字庫來源","Translation/afc/EN.json,Translation/hl/EN.json"],
+      ["Utils","文字與提示工具","src/util/*.js"],
+      ["Tests","翻譯鍵一致","test/translations.test.js"],
+      ["Docs","引擎與字庫維護","docs/Localization-Engine.md"]
+    ]
+  },
+  {
+    "group": "翻譯與維護",
+    "name": "驗證與自動化",
+    "desc": "CI 依序執行 lint、測試、孤兒模組檢查、建置與資源檢查，通過後才部署 Pages；BC 函式存在性每週檢查，本機可啟用 pre-commit。",
+    "rest": "scripts/*.mjs,.github/workflows/*.yml,test/*.test.js",
+    "branches": [
+      ["Docs map","架構圖產生","scripts/build-architecture.mjs,test/architecture.test.js"],
+      ["i18n sync","共用引擎同步","scripts/sync-i18n.mjs,.github/workflows/sync-i18n.yml"],
+      ["Orphans","找出沒有被 import 的模組","scripts/check-orphans.mjs"],
+      ["Assets","翻譯鍵與建置資源","scripts/check-assets.mjs,scripts/copy-assets.mjs"],
+      ["BC","被掛鉤函式存在性","scripts/check-bc-compat.mjs,scripts/bc-compat-issue.mjs,test/bc-signatures.test.js"],
+      ["CI","驗證與部署",".github/workflows/deploy.yml"],
+      ["Weekly","BC 相容與 CodeQL",".github/workflows/bc-compat.yml,.github/workflows/codeql.yml"],
+      ["Tests","自動化","test/automation.test.js,test/hook-lifecycle.test.js,test/html-sink.test.js,test/report-error.test.js"],
+      ["Guide","CI 與本機指令","docs/GitHub-Automation.md"]
+    ]
+  }
+]

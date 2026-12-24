@@ -1,6 +1,6 @@
 # AFC 架構總覽
 
-互動式索引：[AFC 架構導覽](./afc-architecture.html)。持久資料見 [Storage.md](Storage.md)；對外型別見 [Public-API.md](Public-API.md#資料型別)。
+互動式索引：[AFC 架構導覽](https://awdrrawd.github.io/BC-AFC/docs/afc-architecture.html)（建置時由 [architecture-map.json](architecture-map.json) 與實際檔案產生）。持久資料見 [Storage.md](Storage.md)；對外型別見 [Public-API.md](Public-API.md#資料型別)。
 
 ## 模組邊界
 
@@ -13,8 +13,8 @@
 | `net/` | Hidden 訊息路由、可靠傳輸、AccountBeep、在線狀態、房名、心鎖房內訊息（`HeartLock::*`） |
 | `ui/` | Profile、設定頁、申請介面；`ui/heartlock/` 放共用面板（`tabs/`）與 Craft 編輯入口 |
 | `compat/` | R132／R135 與 BCX 相容（見 [r132-compatibility.md](r132-compatibility.md)） |
-| `i18n/` | 共用翻譯引擎、聊天翻譯封裝、離線 fallback |
-| `util/` | 通用工具與提示 |
+| `i18n/` | 共用翻譯引擎、聊天翻譯封裝、離線 fallback（打包 EN／TW JSON） |
+| `util/` | 通用工具、提示、錯誤回報與除錯開關 |
 
 放置原則：新 hook → `hooks/`；畫面 → `ui/`；功能規則 → `features/`；訊息協議 → `net/`；版本補丁 → `compat/`。
 
@@ -26,7 +26,7 @@ src/
 ├── core/  hooks/  features/  ui/  net/  compat/  i18n/  util/
 Translation/{afc,hl}/          七語系字庫來源（保留公開 URL）
 Images/                        圖片來源，build 時複製到 public/
-scripts/                       copy-assets、check-assets、check-orphans、check-bc-compat、bc-compat-issue、sync-i18n（來源記錄於 i18n-source.json）
+scripts/                       copy-assets、check-assets、check-orphans、build-architecture、check-bc-compat、bc-compat-issue、sync-i18n（來源記錄於 i18n-source.json）
 loader.user.js / loader.local.user.js   正式與本機開發用 userscript 載入器
 test/                          回歸測試（fixtures/ 保存 BC 原生函式摘錄與 SHA256）
 docs/                          本文件
@@ -75,7 +75,7 @@ bcModSdk：**數字大者先跑、外層**；不呼叫 `next()` 即短路整條�
 | priority | 誰 | 行為 |
 |---|---|---|
 | 10 | BCX | 接管資料頁，子頁開啟時不 `next`，底下全跳過 |
-| **7** | **AFC** | 同步「更多戀人」DOM 按鈕與面板（`#afc-profile-button`／`#afc-profile-panel`）；舊版畫布路徑的 hover 遮罩仍保留 |
+| **7** | **AFC** | 同步「更多戀人」DOM 按鈕與面板（`#afc-profile-button`／`#afc-profile-panel`），點擊由元素自己處理 |
 | **8（建議）** | overlay 插件（如 FCM） | DOM 版資訊頁改直接操作 DOM：在 `#afc-profile-panel .afc-lover[data-member-number]` 內加元素 |
 | 5 | 一般繪製 | — |
 
@@ -117,5 +117,5 @@ BC 改版後若 `data-group`、`CharacterBuildDialog`、`DialogChangeMode` 消�
 5. **訊息 1 對 1**：`AFC::Beep` 與 `HeartLock*` 皆帶頂層 `Target`；私密細節（note、計時、震動）只在開啟面板時以 `HeartLockRequest{Group}` 請求，穿戴者驗證請求者是掛鎖者或授權關係後，只回給請求者。
 6. **公開資料只是副本**：`OnlineSharedSettings` 不反向覆蓋 `ExtensionSettings` 主資料；他人身上的鎖以 `OnlineSharedSettings.AFC_HeartLock` 的公開摘要（存在與否、lockId）為權威。
 7. **Hook 一律走 registry**，可整批釋放；`ChatRoomMessage` 只有一個中央 hook 派送。
-8. **新增文字同步七語系**與離線 fallback，不在 UI 硬編碼「共」「天」等單位；`npm run check:assets` 檢查各語系鍵一致，`npm test`（`translations.test.js`）檢查佔位符一致。
+8. **新增文字同步七語系** JSON（離線 fallback 自動取用 EN／TW），不在 UI 硬編碼「共」「天」等單位；`npm run check:assets` 檢查各語系鍵一致，`npm test`（`translations.test.js`）檢查佔位符一致。
 9. **每次改動後**：`npm run check`、`npm run build`、`npm run check:assets`（CI 另跑 `npm run check:i18n`）。BC 改版後跑 `check:bc`（失敗只看函式存在；參數列與 `scripts/bc-hook-signatures.json` 不同時會提示，須人工核對）。

@@ -5,7 +5,8 @@
 
 
 import { reportError } from '../../util/report.js';
-export function log(...a) { console.log('🐈‍⬛ [HeartLock]', ...a); }
+import { debugLog } from '../../util/debug.js';
+export function log(...a) { debugLog('🐈‍⬛ [HeartLock]', ...a); }
 export function clone(v)  { return JSON.parse(JSON.stringify(v)); }
 export function wait(ms)  { return new Promise(r => setTimeout(r, ms)); }
 const DEFAULT_WAIT_MS = 30000;

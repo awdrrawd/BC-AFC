@@ -20,7 +20,7 @@
 4. 確認 Actions 允許官方 `actions/*` 與 `github/codeql-action/*`；若 github-pages environment 限制分支，允許 main。
 5. **BC 相容性檢查**：Settings → Secrets and variables → Actions → *Variables* 新增
    - `BC_REPO_URL`（選填）：Bondage Club 原始碼的 git 網址，需可匿名 clone；留空則用[程式碼鏡像](https://github.com/awdrrawd/Bondage-College-Mirror/tree/bondageclub)。
-   - `BC_REF`（選填）：要檢查的分支或標籤，例如 `R134`；留空時，預設鏡像用 `bondageclub` 分支，自訂來源用其預設分支。
+   - `BC_REF`（選填）：要檢查的分支或標籤，例如 `R135`；留空時，預設鏡像用 `bondageclub` 分支，自訂來源用其預設分支。
    
    設定後到 Actions → BC compatibility → Run workflow 手動跑一次確認。
 6. 程式碼掃描：Settings → Code security → 確認 *Code scanning* 已啟用（公開倉庫免費）。

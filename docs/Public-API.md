@@ -86,44 +86,21 @@ if (room?.ChatRoomName) { /* 可顯示、供玩家點擊加入 */ }
 
 BC 的資訊頁已是 HTML 畫面並蓋在畫布之上，AFC 的按鈕與面板因此改為 DOM 元素：`#afc-profile-button`、`#afc-profile-panel`，每個戀人條目是 `.afc-lover[data-member-number]`（含 `.afc-lover-name`／`.afc-lover-date`（內有 `.afc-lover-date-text`，本身是 flex，可在其後附加元素）／`.afc-lover-dot`）；面板每次（重新）產生後會在 `document` 觸發 `afc:profile-panel-rendered`（`detail.panel` 為面板元素），可在此事件附加自己的元素。`getProfileLoverRegions()` 回傳的座標與條目位置一致，面板重建時（翻頁、線上狀態變動）元素會被重新產生，疊加的元素需在每次 `InformationSheetRun` 檢查後重新附加。畫布式 `DrawButton`／`InformationSheetClick` 疊加在 DOM 版不再可用。
 
-### ⚠️ 優先序契約（畫布版 BC，務必遵守）
+### 完整範例（在條目上加快速搜尋按鈕）
 
-AFC 的面板繪製與**模態**掛在 `InformationSheetRun` / `InformationSheetClick` 的 **priority 7**：面板展開時，落在面板矩形內、priority < 7 的元素都被「遮罩 hover ＋ 吃掉點擊」。
-
-你的 overlay 要掛 **priority > 7（例如 8）**，才能：
-- **繪製**在 AFC 面板**之上**，且此時滑鼠已還原 → hover 正常；
-- **點擊**在 AFC 模態 consume **之前**處理 → 你的按鈕點得到，其餘照樣被擋。
-
-（參考：BCX 用 priority 10 接管整個資料頁；AFC=7；建議 overlay 插件用 8。）
-
-### 完整範例（FCM 式快速搜尋按鈕）
+AFC 不再以畫布遮罩吃掉點擊（面板與按鈕都是 DOM 元素），overlay 直接加 DOM 元素即可。點到 `#afc-profile-panel`／`#afc-profile-button` 以外的地方會收起面板，因此按鈕請放在面板**內**。
 
 ```js
-const AFC = window.Liko?.AFC;
-
-modApi.hookFunction('InformationSheetRun', 8, (args, next) => {
-    const r = next(args);                       // 先讓 AFC(7) 畫完面板、填好 regions
-    if (AFC?.isProfilePanelOpen?.()) {
-        for (const e of AFC.getProfileLoverRegions()) {
-            const bx = e.x + e.w - 40, by = e.y + (e.h - 36) / 2;
-            DrawButton(bx, by, 36, 36, '', 'White', myIconSrc, 'Search');
-        }
+document.addEventListener('afc:profile-panel-rendered', ({ detail }) => {
+    for (const row of detail.panel.querySelectorAll('.afc-lover[data-member-number]')) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = '🔍';
+        button.addEventListener('click', () => openPeopleSearch(Number(row.dataset.memberNumber)));
+        row.querySelector('.afc-lover-date').appendChild(button);
     }
-    return r;
-});
-
-modApi.hookFunction('InformationSheetClick', 8, (args, next) => {
-    if (AFC?.isProfilePanelOpen?.()) {
-        for (const e of AFC.getProfileLoverRegions()) {
-            const bx = e.x + e.w - 40, by = e.y + (e.h - 36) / 2;
-            if (MouseIn(bx, by, 36, 36)) { openPeopleSearch(e.memberNumber); return; } // 消化
-        }
-    }
-    return next(args);                          // 沒點到 → 交回，AFC 模態接手
 });
 ```
-
-> `getProfileLoverRegions()` 每幀由 AFC 面板繪製時更新。priority 8 的 overlay 在 AFC 之後（post-next）讀取，拿到的是**當幀**的 regions。
 
 ---
 

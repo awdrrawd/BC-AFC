@@ -13,6 +13,7 @@ import {
     setCurrentPrivateRoomName, setLastOnlineFetch,
 } from './state.js';
 import { loadToastSystem, toast } from '../util/toast.js';
+import { debugLog } from '../util/debug.js';
 import { waitFor } from '../util/util.js';
 import { t, detectLang, ensureAfcI18n } from '../i18n/i18n.js';
 import { registerFallback } from '../i18n/fallback.js';
@@ -39,7 +40,7 @@ let hookRegistry = null;
 let sessionGeneration = 0;
 
 export async function initialize() {
-    console.log(`🐈‍⬛ [AFC] ✅ v${MOD_VERSION} loaded`);
+    debugLog(`🐈‍⬛ [AFC] ✅ v${MOD_VERSION} loaded`);
 
     // ── 階段一：載入期（不需要 BC 遊戲狀態）──────────────────
     // 1. 等待並立即註冊 bcModSdk（無超時）
@@ -132,7 +133,9 @@ function completeInit() {
         setupHooks(hookRegistry);
         setupCommands(hookRegistry).catch(error => console.error('🐈‍⬛ [AFC] 指令註冊失敗:', error));
 
-        // 登入後才能正確取得 TranslationLanguage，ButtonText 翻譯才準確
+        // 登入後才能正確取得 TranslationLanguage，ButtonText 翻譯才準確。
+        // 載入期可能只抓到預設的 EN，這裡補抓玩家實際語言（引擎依 URL 去重，不會重複下載）。
+        ensureAfcI18n();
         registerSettingsUI();
 
         installRoomSync(hookRegistry);
@@ -194,7 +197,7 @@ export function cleanup() {
     unregisterAllSocketListeners();
     cleanupSession();
     setInitialized(false);
-    console.log("🐈‍⬛ [AFC] 🗑️ 已清理資源");
+    debugLog("🐈‍⬛ [AFC] 🗑️ 已清理資源");
 }
 
 function cleanupSession() {
