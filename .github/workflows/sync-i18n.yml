@@ -24,7 +24,7 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      TARGET: src/core/i18n-engine.js
+      TARGET: src/i18n/engine.js
       RECORD: scripts/i18n-source.json
     steps:
       # 一律以預設分支為基準，避免從其他分支手動觸發時把 PR 開在錯的底上。
@@ -120,7 +120,7 @@ jobs:
             echo "- \`npm run check:i18n\`、\`npm run lint\`、\`npm test\`、\`npm run check:orphans\`、\`npm run build\`、\`npm run check:assets\`"
             echo
             echo "## 合併前請確認"
-            echo "- 看過 \`src/core/i18n-engine.js\` 的差異，特別是 \`loadScript\` / \`isTrustedScriptUrl\` 與任何 DOM 寫入。"
+            echo "- 看過 \`src/i18n/engine.js\` 的差異，特別是 \`loadScript\` / \`isTrustedScriptUrl\` 與任何 DOM 寫入。"
             echo "- 此 PR 由 GITHUB_TOKEN 建立，不會自動觸發 \`checks.yml\`；需要時可關閉再重新開啟。"
             echo "- 不會自動合併，也不會觸發部署。"
           } > "$body"

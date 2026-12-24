@@ -13,7 +13,7 @@ function runtime(count) {
         getSharedSettings: () => settings, saveSharedSettings() {}, setLastKnownLoverCount() {},
         pendingOutgoing: {}, pendingRestoreOut: {}, pendingIncoming: {}, pendingRestoreInc: {},
         _lastProposalSent: {}, loversPrivateRoom: {},
-        getPrivateSettings: () => ({}), savePrivateSettings() {}, console: { log() {} },
+        getPrivateSettings: () => ({}), savePrivateSettings() {}, console: { log() {} }, debugLog() {},
         t: (key, ...args) => `${key}:${args}`, notices: [], messages: [], prompts: [],
         daysSince: () => 10, broadcastEvent() {},
         clearRequest: (store, key) => { delete store[key]; },

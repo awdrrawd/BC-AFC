@@ -3,7 +3,9 @@
 供維護者與其他插件作者使用；安裝與功能介紹見[專案 README](../README.md)。
 
 **🗺 互動式架構圖：[開啟 AFC 架構與功能分支圖](https://awdrrawd.github.io/BC-AFC/docs/afc-architecture.html)**（GitHub Pages）  
-依「前端 UI → 功能規則 → 資料 → 通訊 → BC 邊界」列出每個功能的模組與實際檔案，可搜尋、切換深淺色。離線或本機查看請直接開啟 [afc-architecture.html](afc-architecture.html)；文字版見 [architecture.md](architecture.md)。
+依「前端 UI → 功能規則 → 資料 → 通訊 → BC 邊界」列出每個功能的模組與實際檔案，可搜尋、切換深淺色。離線查看請執行 `npm run build` 後開啟 `public/docs/afc-architecture.html`；文字版見 [architecture.md](architecture.md)。
+
+架構圖的檔案清單於建置時自動產生，新增、改名、刪除檔案不需手動維護；只有要補功能說明時才編輯 [architecture-map.json](architecture-map.json)。`afc-architecture.html` 是版面模板。
 
 ## 文件索引
 
@@ -37,6 +39,6 @@ AFC?.getProfileLoverRegions(); // 目前頁面可見條目的矩形與資料
 - 持久化規則只寫在 `Storage.md`，其他文件用連結引用，避免多處不一致。
 - 版本補丁的相容機制寫在 `r132-compatibility.md`，不當成所有 BC 版本的相容保證。
 - 不在文件中寫測試數量或部署狀態（會過期）；以 CI 為準。
-- 刪除或改名文件前，先搜尋全專案（含 README、`afc-architecture.html`）的連結。
+- 刪除或改名文件前，先搜尋全專案（含 README、`architecture-map.json`）的連結。
 - 待驗收項目只維護在 `verification.md` 一份，不另開待辦檔。
 - 修改程式後：`npm run check`、`npm run build`、`npm run check:assets`（CI 另跑 `npm run check:i18n`）。

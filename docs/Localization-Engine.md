@@ -30,7 +30,7 @@ AFC 使用一套**跨插件共用**的翻譯引擎（`src/i18n/engine.js`，即 
 | `has(ns, key)` | 是否有此鍵 |
 | `lang()` | 目前顯示語言（`'TW'`/`'EN'`/…） |
 | `localize(data)` | 解析並本地化一筆 `ChatRoomMessage`；由插件的中央訊息 hook 呼叫 |
-| `install(modApi)` | 舊呼叫介面，現為空操作；保留以免共用引擎的其他使用者發生錯誤 |
+| `install(modApi)` | 供插件掛上 `ChatRoomMessage` hook（只掛一次）；AFC 不使用，改由自己的中央 hook 呼叫 `localize` |
 | `loadScript(url)` / `loadLangs(ns, urlMap, lang)` / `ensure(ns, spec, lang)` | 從外部檔載入字庫（見 [外部字庫](#外部字庫)） |
 
 ### 翻譯表格式（key → 語言）
@@ -77,7 +77,7 @@ const s = L10N.t('myplugin', 'arrived', Player.Name);
 
 | ns | 內容 |
 |---|---|
-| `afc` | 戀人事件（成為拓展戀人、升格訂婚/結婚） |
+| `afc` | 拓展戀人的 UI 字串與戀人事件（成為拓展戀人、升格訂婚/結婚） |
 | `hl` | 心形鎖廣播/系統訊息 **與** 心形鎖 UI 字串 |
 
 （其他插件請用**自己**的 ns，避免衝突。）
@@ -107,9 +107,9 @@ const deLabel = I18N.t('myplugin', 'title', null, 'DE'); // 指定德文
 
 ## AFC 字庫維護
 
-字串來源位於 `Translation/afc/` 與 `Translation/hl/`，各含 TW、CN、EN、DE、FR、RU、UA 七語系 JSON；`src/i18n/fallback.js` 提供離線後備。共用引擎、UI 封裝與聊天封裝位於 `src/i18n/`。
+字串來源位於 `Translation/afc/` 與 `Translation/hl/`，各含 TW、CN、EN、DE、FR、RU、UA 七語系 JSON；`src/i18n/fallback.js` 在建置時打包 EN／TW 兩份 JSON 作為後備：引擎只處理「缺某語言時退 EN」，字庫尚未載入或 fetch 失敗時仍需要它，避免畫面顯示 raw key。共用引擎、UI 封裝與聊天封裝位於 `src/i18n/`。
 
-新增文字時同步各語系與適用的後備文字，避免在 UI 硬編碼「共」「天」等片段。`npm run build` 複製字庫至發布目錄，`npm run check:assets` 檢查翻譯與建置資源。
+新增文字時只需同步各語系 JSON（後備自動取用），避免在 UI 硬編碼「共」「天」等片段。`npm run build` 複製字庫至發布目錄，`npm run check:assets` 檢查翻譯與建置資源。
 
 ## 外部字庫
 

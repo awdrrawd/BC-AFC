@@ -105,7 +105,9 @@ BC **偏好設定 → AFC Settings（AFC設定）**：
 | `/afc-status` | 顯示插件狀態、戀人列表與線上戀人數 |
 | `/afc-breakup [會員編號]` | 解除指定戀人關係 |
 | `/afc-lastseen` | 顯示各戀人最後見面時間 |
-| `/afc-debug-hidden` | 診斷：印出下一則 Hidden 訊息的欄位結構 |
+| `/afc-debug-hidden` | 診斷：印出下一則 Hidden 訊息的欄位結構（僅除錯模式） |
+
+**除錯模式**：Console 執行 `localStorage.setItem('AFC_DEBUG', '1')` 後重新整理，會輸出診斷 LOG 並註冊診斷指令；`localStorage.removeItem('AFC_DEBUG')` 關閉。錯誤與警告一律照常輸出。
 
 ---
 

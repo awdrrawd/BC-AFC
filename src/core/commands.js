@@ -12,6 +12,7 @@ import { isAFCLover } from '../features/relationships/lovers.js';
 import { initiateBreakup } from '../features/relationships/breakup.js';
 import { proposeToCharacter } from '../features/relationships/propose.js';
 import { subscribeChatRoomMessage } from '../hooks/chat-message-channel.js';
+import { isDebug } from '../util/debug.js';
 
 export async function setupCommands(registry) {
     await waitFor(() => !!window.Commands);
@@ -74,10 +75,12 @@ export async function setupCommands(registry) {
             }
         },
     ];
-    CommandCombine(definitions);
+    // 診斷指令只在除錯模式註冊
+    const active = definitions.filter(command => command.Tag !== 'afc-debug-hidden' || isDebug());
+    CommandCombine(active);
     registry.add(() => {
         if (!Array.isArray(window.Commands)) return;
-        const tags = new Set(definitions.map(command => command.Tag));
+        const tags = new Set(active.map(command => command.Tag));
         for (let index = window.Commands.length - 1; index >= 0; index--) {
             if (tags.has(window.Commands[index]?.Tag)) window.Commands.splice(index, 1);
         }
