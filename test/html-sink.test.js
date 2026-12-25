@@ -16,13 +16,13 @@ test('escapeHtml neutralises every HTML metacharacter', () => {
 });
 
 test('chatLocalNotice escapes untrusted text before it reaches ChatRoomSendLocal (HTML sink)', () => {
-    // util.js 會連帶載入整個 i18n 引擎（需要瀏覽器環境），故只取出 chatLocalNotice 本體在沙箱中執行。
-    const source = fs.readFileSync(new URL('../src/util/util.js', import.meta.url), 'utf8');
-    const match = source.match(/export function chatLocalNotice[^\n]*/);
-    assert.ok(match, 'chatLocalNotice definition not found');
+    // util.js 會連帶載入整個 i18n 引擎（需要瀏覽器環境），故移除 import 後在沙箱中執行整個模組。
+    const source = fs.readFileSync(new URL('../src/util/util.js', import.meta.url), 'utf8')
+        .replace(/^import [\s\S]*?;\r?\n/gm, '').replace(/export /g, '');
     const sent = [];
-    const sandbox = { escapeHtml, ChatRoomSendLocal: html => sent.push(html) };
-    vm.runInNewContext(`${match[0].replace('export ', '')}; chatLocalNotice(${JSON.stringify(`${PAYLOAD} 想成為你的拓展戀人`)});`, sandbox);
+    const sandbox = vm.createContext({ escapeHtml, ChatRoomSendLocal: html => sent.push(html) });
+    vm.runInContext(source, sandbox);
+    sandbox.chatLocalNotice(`${PAYLOAD} 想成為你的拓展戀人`);
     assert.equal(sent.length, 1);
     assert.ok(sent[0].startsWith('[AFC] '));
     assert.ok(!sent[0].includes('<'), 'no raw tag may reach the sink');

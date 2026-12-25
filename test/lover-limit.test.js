@@ -10,7 +10,7 @@ function runtime(count) {
     const settings = { lovers: Array.from({ length: count }, (_, i) => ({ memberNumber: i + 10, name: `L${i}`, startDate: 1 })) };
     const c = vm.createContext({ ...config, ...model, settings, window: {},
         Player: { MemberNumber: 1, Name: 'Self', FriendList: [99, 100], Lovership: [] },
-        getSharedSettings: () => settings, saveSharedSettings() {}, setLastKnownLoverCount() {},
+        getSharedSettings: () => settings, saveSharedSettings() {},
         pendingOutgoing: {}, pendingRestoreOut: {}, pendingIncoming: {}, pendingRestoreInc: {},
         _lastProposalSent: {}, loversPrivateRoom: {},
         getPrivateSettings: () => ({}), savePrivateSettings() {}, console: { log() {} }, debugLog() {},
@@ -36,7 +36,6 @@ test('20th lover succeeds, 21st is rejected by every mutation entry; existing up
     assert.equal(c.addLover(100, 'Overflow'), false);
     assert.equal(c.upsertLover({ memberNumber: 100 }), null);
     assert.equal(c.upsertLover({ memberNumber: 99, name: 'Updated' }).name, 'Updated');
-    c.replaceLovers([...c.settings.lovers, { memberNumber: 100 }]);
     assert.equal(c.settings.lovers.length, 20);
 });
 

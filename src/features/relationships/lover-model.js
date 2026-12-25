@@ -84,6 +84,16 @@ export function sanitizePeerLovers(list) {
     return [...unique.values()];
 }
 
+/** 某角色公開的戀人清單（已清理）。 */
+export function peerLovers(character) {
+    return sanitizePeerLovers(character?.OnlineSharedSettings?.AFC?.lovers);
+}
+
+/** 某角色公開清單中指向 memberNumber 的那一筆（沒有則 undefined）。 */
+export function peerEntryFor(character, memberNumber) {
+    return peerLovers(character).find(l => sameMemberNumber(l.memberNumber, memberNumber));
+}
+
 /** 鎖權限只接受明確的 true，其餘一律視為 false（拒絕）。 */
 export function sanitizeLockPerms(value) {
     return {

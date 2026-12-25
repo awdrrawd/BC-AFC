@@ -5,7 +5,7 @@
 
 import { debugLog } from '../util/debug.js';
 import { MOD_VERSION } from '../core/config.js';
-import { AFC_ICON } from '../core/icon.js';
+import { AFC_ICON } from '../core/assets.js';
 import {
     getPrivateSettings, getSharedSettings, savePrivateSettings,
     saveSharedSettings, syncLockPermsToShared,
@@ -83,10 +83,7 @@ export const AFCSettingsUI = (() => {
         _lbl(t('ownerLock'), LBL_X, 420, 400, ownerLockEnabled ? "Black" : "#999", 30);
         if (!ownerLockEnabled) {
             // 灰色遮罩：只蓋 checkbox，文字保持可見但顏色已灰化
-            MainCanvas.save();
-            MainCanvas.fillStyle = "rgba(0,0,0,0.45)";
-            MainCanvas.fillRect(CB_X, 390, CB_SZ, CB_SZ);
-            MainCanvas.restore();
+            _dimCheckbox(CB_X, 390);
         }
 
         DrawText(t('dispTitle'), 560, 495, "Black", "Gray");
@@ -117,10 +114,7 @@ export const AFCSettingsUI = (() => {
         DrawCheckbox(BCAST_CB_X, 765, CB_SZ, CB_SZ, "", broadcastOn);
         _lbl(t('vibeMsgBcast'), BCAST_CB_X + CB_SZ + 10, 795, 150, vibeOn ? "Black" : "#999", 28);
         if (!vibeOn) {
-            MainCanvas.save();
-            MainCanvas.fillStyle = "rgba(0,0,0,0.45)";
-            MainCanvas.fillRect(BCAST_CB_X, 765, CB_SZ, CB_SZ);
-            MainCanvas.restore();
+            _dimCheckbox(BCAST_CB_X, 765);
         }
 
         // 震動音效 checkbox（inline，x=800）— 獨立開關，僅本人聽到
@@ -196,24 +190,40 @@ export const AFCSettingsUI = (() => {
     }
 
     // ── 解除確認彈窗（畫布 Modal）────────────────────────────
-    function _drawBreakupModal({ name }) {
-        // 半透明遮罩
-        MainCanvas.save();
-        MainCanvas.fillStyle = "rgba(0,0,0,0.72)";
-        MainCanvas.fillRect(0, 0, 2000, 1000);
-
-        // 對話框本體（置中）
-        const bw = 860, bh = 300;
-        const bx = (2000 - bw) / 2, by = (1000 - bh) / 2;
-        MainCanvas.fillStyle   = "rgba(30,8,20,0.98)";
+    // 圓角框（畫布不支援 roundRect 時退回直角）
+    function _drawBox(x, y, w, h, radius, fill) {
+        MainCanvas.fillStyle   = fill;
         MainCanvas.strokeStyle = "#E8618C";
         MainCanvas.lineWidth   = 3;
         MainCanvas.beginPath();
-        if (MainCanvas.roundRect) MainCanvas.roundRect(bx, by, bw, bh, 14);
-        else MainCanvas.rect(bx, by, bw, bh);
+        if (MainCanvas.roundRect) MainCanvas.roundRect(x, y, w, h, radius);
+        else MainCanvas.rect(x, y, w, h);
         MainCanvas.fill();
         MainCanvas.stroke();
+    }
+
+    // 全畫面遮罩 + 對話框
+    function _drawModalBox(x, y, w, h, { dim = 0.72, radius = 14, fill = "rgba(30,8,20,0.98)" } = {}) {
+        MainCanvas.save();
+        MainCanvas.fillStyle = `rgba(0,0,0,${dim})`;
+        MainCanvas.fillRect(0, 0, 2000, 1000);
+        _drawBox(x, y, w, h, radius, fill);
         MainCanvas.restore();
+    }
+
+    // 停用中的 checkbox 蓋一層灰
+    function _dimCheckbox(x, y) {
+        MainCanvas.save();
+        MainCanvas.fillStyle = "rgba(0,0,0,0.45)";
+        MainCanvas.fillRect(x, y, CB_SZ, CB_SZ);
+        MainCanvas.restore();
+    }
+
+    function _drawBreakupModal({ name }) {
+        // 對話框（置中）
+        const bw = 860, bh = 300;
+        const bx = (2000 - bw) / 2, by = (1000 - bh) / 2;
+        _drawModalBox(bx, by, bw, bh);
 
         // 文字
         DrawText(t('modalTitle', name), 1000, by + 80, "White", "Black");
@@ -231,18 +241,7 @@ export const AFCSettingsUI = (() => {
     }
     function _drawFactoryModal() {
         const { bx, by, bw, bh } = _frmRect();
-        MainCanvas.save();
-        MainCanvas.fillStyle = "rgba(0,0,0,0.72)";
-        MainCanvas.fillRect(0, 0, 2000, 1000);
-        MainCanvas.fillStyle   = "rgba(30,8,20,0.98)";
-        MainCanvas.strokeStyle = "#E8618C";
-        MainCanvas.lineWidth   = 3;
-        MainCanvas.beginPath();
-        if (MainCanvas.roundRect) MainCanvas.roundRect(bx, by, bw, bh, 14);
-        else MainCanvas.rect(bx, by, bw, bh);
-        MainCanvas.fill();
-        MainCanvas.stroke();
-        MainCanvas.restore();
+        _drawModalBox(bx, by, bw, bh);
 
         DrawText(t('factoryModalTitle'), 1000, by + 80,  "White",   "Black");
         DrawText(t('factoryModalSub1'),  1000, by + 145, "#ddd",    "Black");
@@ -273,17 +272,7 @@ export const AFCSettingsUI = (() => {
         const onL = getSharedSettings()?.lovers ?? [];
         const onR = readBackupLovers();
 
-        MainCanvas.save();
-        MainCanvas.fillStyle = "rgba(0,0,0,0.82)";
-        MainCanvas.fillRect(0, 0, 2000, 1000);
-        MainCanvas.fillStyle = "rgba(16,4,28,0.98)";
-        MainCanvas.strokeStyle = "#E8618C";
-        MainCanvas.lineWidth = 3;
-        MainCanvas.beginPath();
-        if (MainCanvas.roundRect) MainCanvas.roundRect(RUI.bx, RUI.by, RUI.bw, RUI.bh, 14);
-        else MainCanvas.rect(RUI.bx, RUI.by, RUI.bw, RUI.bh);
-        MainCanvas.fill(); MainCanvas.stroke();
-        MainCanvas.restore();
+        _drawModalBox(RUI.bx, RUI.by, RUI.bw, RUI.bh, { dim: 0.82, fill: "rgba(16,4,28,0.98)" });
 
         DrawText(t('restoreTitle'), RUI.bx + RUI.bw/2, RUI.by + 48, "White", "transparent");
         DrawButton(RUI.closeX, RUI.closeY, RUI.closeS, RUI.closeS, "✕", "White", "");
@@ -340,17 +329,7 @@ export const AFCSettingsUI = (() => {
 
     function _drawRestoreConfirm() {
         const cw = 700, ch = 200, cx = (2000-cw)/2, cy = (1000-ch)/2;
-        MainCanvas.save();
-        MainCanvas.fillStyle = "rgba(0,0,0,0.6)";
-        MainCanvas.fillRect(0, 0, 2000, 1000);
-        MainCanvas.fillStyle = "rgba(20,6,35,0.99)";
-        MainCanvas.strokeStyle = "#E8618C";
-        MainCanvas.lineWidth = 3;
-        MainCanvas.beginPath();
-        if (MainCanvas.roundRect) MainCanvas.roundRect(cx, cy, cw, ch, 12);
-        else MainCanvas.rect(cx, cy, cw, ch);
-        MainCanvas.fill(); MainCanvas.stroke();
-        MainCanvas.restore();
+        _drawModalBox(cx, cy, cw, ch, { dim: 0.6, radius: 12, fill: "rgba(20,6,35,0.99)" });
         const msg = _restoreConfirm.idx === -1
         ? t('restoreConfirmAll', t(_restoreConfirm.source==='online'?'restoreOnline':'restoreBackup'))
         : t('restoreConfirm1', _restoreConfirm.name);

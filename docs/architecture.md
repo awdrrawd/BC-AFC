@@ -90,7 +90,7 @@ BC R134 的對話選項是 DOM 按鈕：`DialogMenu._ReloadButtonGrid` 只在 **
 | 何時注入 | hook `CharacterBuildDialog`（對話表重建後）與 `DialogChangeMode`（進入／重置對話模式，冪等）。BC 的 Reload 排進 Promise 佇列，同步注入必然早於按鈕建立，`data-index` 不會錯位。**不使用定時輪詢。** |
 | 何時顯示 | 五個選項是靜態條目，各帶 `Prerequisite: "ChatRoomAFCCan…()"`，由 BC 的 `DialogPrerequisite` 在每次 Reload 求值；注入端不追蹤任何狀態。 |
 | 如何辨識 AFC 按鈕 | 條目 `Group: "AFC"`，BC 輸出為按鈕 `data-group="AFC"`；`Group` 只在 NPC 與依資產部位找對話時使用，不會與真實部位名稱衝突。 |
-| 圖示 | CSS `::before`（共用 `core/icon.js` 的 Base64，與偏好設定同一份）掛在 `.button-label`。**不能**改 `Option` 文字：標籤是純文字節點，放 `<img>`／HTML／Base64 只會原樣顯示，且 `Option` 還會經過翻譯與「`(` 開頭＝動作式」判斷。 |
+| 圖示 | CSS `::before`（共用 `core/assets.js` 的 Base64，與偏好設定同一份）掛在 `.button-label`。**不能**改 `Option` 文字：標籤是純文字節點，放 `<img>`／HTML／Base64 只會原樣顯示，且 `Option` 還會經過翻譯與「`(` 開頭＝動作式」判斷。 |
 | 卸載 | `registry` 移除 hook 與 `<style>`，並撤掉已注入的條目、重建格線。 |
 
 BC 改版後若 `data-group`、`CharacterBuildDialog`、`DialogChangeMode` 消失，`npm run check:bc` 會回報 hook 目標；`data-group` 失效時只會少了圖示，按鈕本身仍正常。
@@ -98,13 +98,14 @@ BC 改版後若 `data-group`、`CharacterBuildDialog`、`DialogChangeMode` 消�
 ## 建置與載入
 
 - Vite 輸出 `dist/assets/main.js`（入口）與 `dist/assets/app.js`（本體），**必須一起發佈**。
-- 圖片來源 `Images/AFC-*.png`，build 時複製到 `public/`。心鎖道具圖仍經 `https://awdrrawd.github.io/BC-AFC/…` 載入（保留瀏覽器快取，且避免把 Base64 寫進心鎖設定）；**AFC 圖示（偏好設定按鈕、對話按鈕前綴）統一使用 `core/icon.js` 的 Base64**，不寫入任何設定資料。
-- Loader：`loader.user.js` 讀 Pages 上的正式版；`loader.local.user.js` 讀 `http://localhost:5175/assets/main.js`。
+- 圖片來源 `Images/AFC-*.png`，build 時複製到 `public/`。心鎖道具圖仍經 `https://awdrrawd.github.io/BC-AFC/…` 載入（保留瀏覽器快取，且避免把 Base64 寫進心鎖設定）；**AFC 圖示（偏好設定按鈕、對話按鈕前綴）統一使用 `core/assets.js` 的 Base64**，不寫入任何設定資料。
+- Loader：`loader.user.js` 讀 Pages 上的正式版，並以 Pages 上的同名檔作為 `@updateURL`／`@downloadURL`（改 loader 時要提高 `@version` 才會推送更新）；`loader.local.user.js` 讀 `http://localhost:5175/assets/main.js`。
+- 字庫線上編輯頁：`Translation/index.html`（build 時一併發佈至 `/Translation/`），只讀本倉庫的 `afc`／`hl` 字庫。
 - CI 與部署見 [GitHub-Automation.md](GitHub-Automation.md)。
 
 ## 相依
 
-[bcModSdk](https://github.com/Jomshir98/bondage-club-mod-sdk) 由 loader `@require`；AFC **不**對外公開自己的 modApi，其他插件自行 `registerMod` 即可。
+[bcModSdk](https://github.com/Jomshir98/bondage-club-mod-sdk) 使用 BC 本體載入的版本（R128 起，`window.bcModSdk`），loader 不另外 `@require`；AFC **不**對外公開自己的 modApi，其他插件自行 `registerMod` 即可。
 
 ## 設計原則與注意事項
 

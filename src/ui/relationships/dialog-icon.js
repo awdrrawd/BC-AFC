@@ -10,11 +10,11 @@
 //   • ::before 偽元素掛在 .button-label 上；BC 每次 Reload 只會替換 .button-label 的子節點，
 //     偽元素不受影響，按鈕被重建時也因為選擇器吃 data-group 而自動套用。
 //
-//  圖示來自共用的 core/icon.js（與偏好設定同一份 Base64）。
+//  圖示來自共用的 core/assets.js（與偏好設定同一份 Base64）。
 // ════════════════════════════════════════
 
 import { AFC_DIALOG_GROUP } from '../../features/relationships/dialog.js';
-import { AFC_ICON } from '../../core/icon.js';
+import { AFC_ICON } from '../../core/assets.js';
 
 export const AFC_DIALOG_STYLE_ID = 'afc-dialog-style';
 

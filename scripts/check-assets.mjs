@@ -16,5 +16,8 @@ for (const namespace of ['afc', 'hl']) {
 for (const name of readdirSync('Images').filter(n => n.endsWith('.png'))) {
   assert.ok(readFileSync('Images/' + name).equals(readFileSync('dist/' + name)), name + ': build copy differs');
 }
+for (const path of ['loader.user.js', 'Translation/index.html']) {
+  assert.ok(readFileSync(path).equals(readFileSync('dist/' + path)), path + ': build copy differs');
+}
 for (const path of ['dist/assets/main.js', 'dist/assets/app.js']) assert.ok(statSync(path).size > 0);
 console.log('Translations and build assets verified');

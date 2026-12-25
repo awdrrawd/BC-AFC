@@ -5,14 +5,9 @@
 
 import { debugLog } from '../../util/debug.js';
 import { STAGE, MAX_AFC_LOVERS } from '../../core/config.js';
-import { loversPrivateRoom, setLastKnownLoverCount, pendingOutgoing, pendingRestoreOut } from '../../core/state.js';
+import { loversPrivateRoom, pendingOutgoing, pendingRestoreOut } from '../../core/state.js';
 import { getSharedSettings, saveSharedSettings } from '../../core/settings.js';
-import { normalizeLover, normalizeLoverList, normalizeMemberNumber, sameMemberNumber } from './lover-model.js';
-
-function commitLovers(settings) {
-    setLastKnownLoverCount(settings.lovers.length);
-    saveSharedSettings();
-}
+import { normalizeLover, normalizeMemberNumber, sameMemberNumber, peerLovers } from './lover-model.js';
 
 export function canAddLover(memberNumber) {
     const s = getSharedSettings();
@@ -30,10 +25,9 @@ export function canAddLover(memberNumber) {
 }
 
 export function targetHasLoverRoom(character) {
-    const lovers = character?.OnlineSharedSettings?.AFC?.lovers;
-    if (!Array.isArray(lovers)) return true;
-    return lovers.some(l => sameMemberNumber(l?.memberNumber, Player.MemberNumber))
-        || new Set(lovers.map(l => Number(l?.memberNumber))).size < MAX_AFC_LOVERS;
+    const lovers = peerLovers(character);   // 已去重、限量
+    return lovers.some(l => sameMemberNumber(l.memberNumber, Player.MemberNumber))
+        || lovers.length < MAX_AFC_LOVERS;
 }
 
 export function addLover(memberNumber, name, stage = STAGE.DATING) {
@@ -42,7 +36,7 @@ export function addLover(memberNumber, name, stage = STAGE.DATING) {
     if (!s || !normalized || s.lovers.some(l => sameMemberNumber(l?.memberNumber, normalized.memberNumber))) return false;
     if (!canAddLover(normalized.memberNumber)) return false;
     s.lovers.push(normalized);
-    commitLovers(s);
+    saveSharedSettings();
     debugLog("🐈‍⬛ [AFC] ✅ 新增戀人:", name, memberNumber);
     return true;
 }
@@ -55,19 +49,8 @@ export function upsertLover(input) {
     const index = s.lovers.findIndex(l => sameMemberNumber(l?.memberNumber, normalized.memberNumber));
     if (index >= 0) s.lovers[index] = { ...s.lovers[index], ...normalized };
     else s.lovers.push(normalized);
-    commitLovers(s);
+    saveSharedSettings();
     return s.lovers[index >= 0 ? index : s.lovers.length - 1];
-}
-
-export function replaceLovers(lovers) {
-    const s = getSharedSettings();
-    if (!s) return [];
-    const next = normalizeLoverList(lovers);
-    const occupied = new Set([...next.map(l => l.memberNumber), ...Object.keys(pendingOutgoing).map(Number), ...Object.keys(pendingRestoreOut).map(Number)]);
-    if (occupied.size > MAX_AFC_LOVERS) return s.lovers;
-    s.lovers = next;
-    commitLovers(s);
-    return s.lovers;
 }
 
 export function removeLover(memberNumber) {
@@ -77,7 +60,7 @@ export function removeLover(memberNumber) {
     if (normalized === null) return;
     s.lovers = s.lovers.filter(l => !sameMemberNumber(l.memberNumber, normalized));
     delete loversPrivateRoom[normalized];
-    commitLovers(s);
+    saveSharedSettings();
 }
 
 // 升格戀人關係階段（單調：只升不降，防「已結婚被降回訂婚」造成雙方不一致）

@@ -1,5 +1,6 @@
 import { reportError } from '../../../util/report.js';
-import { CC, HEARTLOCK_NAME, HEARTKEY_IMAGE } from '../../../features/heartlock/config.js';
+import { CC, HEARTLOCK_NAME } from '../../../features/heartlock/config.js';
+import { HEARTKEY_IMAGE } from '../../../core/assets.js';
 import { th as T } from '../../../i18n/i18n.js';
 import { hlEl, hlBtn } from '../helpers.js';
 import { isAllowedToUnlock } from '../../../features/heartlock/permissions.js';

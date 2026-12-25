@@ -19,7 +19,7 @@ function runtime() {
         CraftingEffectsPrerequisite: { Secure: {} },
         CraftingEffectsDefaultMaximumStack: 4, CraftingEffectsDefaultMaximumEffects: 4,
         clone: v => JSON.parse(JSON.stringify(v)),
-        HEARTLOCK_NAME: 'HeartLock', HSLOCK_NAME: 'HighSecurityPadlock',
+        HEARTLOCK_NAME: 'HeartLock', HSLOCK_NAME: 'HighSecurityPadlock', HEART_LOCK_PICK_SEED: '8,3,5,10,4,2,6,7,1,9,0,11',
         state: { operations: {} }, _pendingRestore: pendingRestore, _restoreFailures: restoreFailures, MAX_RESTORE_ATTEMPTS: 3,
         isRestoreSuspended: gn => pendingRestore.has(gn) || (restoreFailures.get(gn) ?? 0) >= 3,
         th: key => key, chatLocalNotice() {},
@@ -28,7 +28,7 @@ function runtime() {
         rebaselineCurseIfNeeded() {}, ValidationSanitizeProperties() {}, ValidationSanitizeLock() {},
     });
     vm.runInContext(fs.readFileSync(new URL('./fixtures/r132-crafting.txt', import.meta.url), 'utf8'), c);
-    for (const file of ['craft', 'snapshot', 'lock']) {
+    for (const file of ['outfit-api', 'craft', 'snapshot', 'lock']) {
         const source = fs.readFileSync(new URL(`../src/features/heartlock/${file}.js`, import.meta.url), 'utf8')
             .replace(/^import [\s\S]*?;\r?\n/gm, '').replace(/export /g, '');
         vm.runInContext(source, c);

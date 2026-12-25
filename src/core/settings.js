@@ -5,7 +5,6 @@
 
 import { reportError } from '../util/report.js';
 import { MOD_VERSION } from './config.js';
-import { setLastKnownLoverCount } from './state.js';
 
 const warnedOwnership = new WeakSet();     // 同一份壞資料只警告一次（getter 會被頻繁呼叫）
 
@@ -161,7 +160,6 @@ export function savePrivateSettings(settings) {
 export function saveSharedSettings() {
     const afc = getSharedSettings();
     if (!afc) return;
-    setLastKnownLoverCount(afc.lovers.length);
     ServerPlayerExtensionSettingsSync('AFC_Data');
     if (Player.OnlineSharedSettings) {
         Player.OnlineSharedSettings.AFC = structuredClone(afc);

@@ -27,6 +27,10 @@ copyInto('Images/', 'public/', n => /\.png$/i.test(n));
 rmSync(root + 'public/Translation/', { recursive: true, force: true });
 copyInto('Translation/afc/', 'public/Translation/afc/', n => n.endsWith('.json'));
 copyInto('Translation/hl/', 'public/Translation/hl/', n => n.endsWith('.json'));
+// 字庫線上編輯頁：https://awdrrawd.github.io/BC-AFC/Translation/
+copyInto('Translation/', 'public/Translation/', n => n === 'index.html');
+// Loader 的 @updateURL／@downloadURL：https://awdrrawd.github.io/BC-AFC/loader.user.js
+copyInto('', 'public/', n => n === 'loader.user.js');
 
 // 互動式架構圖：依實際檔案清單產生，隨 Pages 一併發布
 // https://awdrrawd.github.io/BC-AFC/docs/afc-architecture.html

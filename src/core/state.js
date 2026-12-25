@@ -32,9 +32,6 @@ export const pendingStageInc   = relationRuntime.requests.stage.incoming;
 export const pendingRestoreOut = relationRuntime.requests.restore.outgoing;
 export const pendingRestoreInc = relationRuntime.requests.restore.incoming;
 
-export let currentPrivateRoomName = "";
-export function setCurrentPrivateRoomName(v) { currentPrivateRoomName = v; }
-
 export let profilePanelOpen = false;
 export function setProfilePanelOpen(v) { profilePanelOpen = v; }
 
@@ -59,7 +56,3 @@ export const _lastProposalSent = relationRuntime.proposalCooldowns;
 export const _pendingAcks = relationRuntime.pendingAcks;   // mid -> { timer }
 export let _midSeq = 0;
 export function bumpMidSeq() { return _midSeq++; }
-
-// 上一次已知的戀人數量（防止異常覆蓋）
-export let _lastKnownLoverCount = -1;
-export function setLastKnownLoverCount(v) { _lastKnownLoverCount = v; }

@@ -1,4 +1,4 @@
-import { HEARTLOCK_NAME, HSLOCK_NAME } from '../features/heartlock/config.js';
+import { HEARTLOCK_NAME, HSLOCK_NAME, HEART_LOCK_PICK_SEED } from '../features/heartlock/config.js';
 import { heartLockMarkers } from './heartlock-markers.js';
 
 export function installHeartLockPropertyHooks(hook) {
@@ -38,6 +38,6 @@ export function restoreHeartLockMarkers(character) {
             || (p.HeartLockId != null && p.HeartLockId !== cfg.lockId)) continue;
         p.Name = HEARTLOCK_NAME;
         p.HeartLockId = cfg.lockId;
-        p.LockPickSeed ??= '8,3,5,10,4,2,6,7,1,9,0,11';
+        p.LockPickSeed ??= HEART_LOCK_PICK_SEED;
     }
 }

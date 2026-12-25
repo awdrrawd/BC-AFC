@@ -4,7 +4,7 @@ name: Manually sync shared i18n
 #   - 沒有差異：不建立分支、不開 PR，只在 Job Summary 記錄「已是最新」。
 #   - 有差異：先跑完整檢查，通過後推到 sync-i18n/<版本>-<sha> 分支並開 PR；不自動合併、不觸發部署，由維護者手動審查合併。
 # 需要在 Settings → Actions → General 勾選「Allow GitHub Actions to create and approve pull requests」。
-# 用 GITHUB_TOKEN 開的 PR 不會觸發 checks.yml，所以檢查在這個 job 內先跑完。
+# 用 GITHUB_TOKEN 開的 PR 不會觸發 deploy.yml，所以檢查在這個 job 內先跑完。
 on:
   workflow_dispatch:
 
@@ -121,7 +121,7 @@ jobs:
             echo
             echo "## 合併前請確認"
             echo "- 看過 \`src/i18n/engine.js\` 的差異，特別是 \`loadScript\` / \`isTrustedScriptUrl\` 與任何 DOM 寫入。"
-            echo "- 此 PR 由 GITHUB_TOKEN 建立，不會自動觸發 \`checks.yml\`；需要時可關閉再重新開啟。"
+            echo "- 此 PR 由 GITHUB_TOKEN 建立，不會自動觸發 \`deploy.yml\`；需要時可關閉再重新開啟。"
             echo "- 不會自動合併，也不會觸發部署。"
           } > "$body"
 

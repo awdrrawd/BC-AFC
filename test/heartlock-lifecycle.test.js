@@ -15,7 +15,7 @@ function runtime() {
         reportError, getLockDraft, repairHeartLockDuplicates() {},
         Date: class extends Date { static now() { return now; } },
         GRAB_WINDOW_MS: 14000, GRAB_COOLDOWN_MS: 120000, MAX_TEXT: 500,
-        HEARTLOCK_NAME: 'HeartLock', HSLOCK_NAME: 'HighSecurityPadlock', EXT_KEY: 'AFC_HeartLock',
+        HEARTLOCK_NAME: 'HeartLock', HSLOCK_NAME: 'HighSecurityPadlock', HEART_LOCK_PICK_SEED: '8,3,5,10,4,2,6,7,1,9,0,11', EXT_KEY: 'AFC_HeartLock',
         DEFAULT_STORAGE: { padlocks: {} }, clone: value => JSON.parse(JSON.stringify(value)),
         state: { operations: {}, panel: {} }, _pendingRestore: pendingRestore, _restoreFailures: restoreFailures, MAX_RESTORE_ATTEMPTS: 3,
         isRestoreSuspended: gn => pendingRestore.has(gn) || (restoreFailures.get(gn) ?? 0) >= 3,
@@ -41,7 +41,7 @@ function runtime() {
     c.ChatRoomCharacter = [c.Player];
     c.sent = [];
     c.ServerSend = (...args) => c.sent.push(args);
-    for (const file of ['protection', 'validate', 'storage', 'snapshot', 'lock', 'net', 'timer', 'vibe']) {
+    for (const file of ['outfit-api', 'protection', 'validate', 'storage', 'snapshot', 'lock', 'net', 'timer', 'vibe']) {
         vm.runInContext(fs.readFileSync(new URL(file === 'net' ? '../src/net/heartlock.js' : `../src/features/heartlock/${file}.js`, import.meta.url), 'utf8')
             .replace(/^import [\s\S]*?;\r?\n/gm, '').replace(/export /g, ''), c);
     }

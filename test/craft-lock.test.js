@@ -1,4 +1,5 @@
 import { createLockDraft, getLockDraft } from '../src/features/heartlock/crafting/draft-config.js';
+import * as loverModel from '../src/features/relationships/lover-model.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -259,6 +260,7 @@ test('craft list applies target lock permissions after native owner/lover restri
 test('craft visibility follows actual AFC lover, native lover and owner opt-ins for each target', () => {
     const { c, call, selected } = runtime();
     c.window = c; c.log = () => {};
+    Object.assign(c, loverModel);
     vm.runInContext(fs.readFileSync(new URL('../src/features/heartlock/permissions.js', import.meta.url), 'utf8')
         .replace(/^import .*;\r?\n/gm, '').replace(/export /g, ''), c);
     const craft = call('CraftingConvertSelectedToItem', [selected()]);

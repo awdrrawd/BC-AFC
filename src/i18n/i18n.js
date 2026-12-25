@@ -12,10 +12,7 @@ import { reportError } from '../util/report.js';
 import { L10N } from './l10n.js';
 
 // 支援語系（缺翻譯的 key 由引擎自動 fallback：TW/CN 互退→EN；其餘→EN）
-export const SUPPORTED_LANGS = ['TW', 'CN', 'EN', 'DE', 'FR', 'RU', 'UA'];
-
-// 執行期 fetch 的語言檔
-const T_LANGS = ['EN', 'TW', 'CN', 'DE', 'FR', 'RU', 'UA'];
+const SUPPORTED_LANGS = ['TW', 'CN', 'EN', 'DE', 'FR', 'RU', 'UA'];
 
 // 依 bundle（/assets/main.js）位置解析出 Pages 根目錄的資源網址（GitHub Pages 部署）。
 function assetUrl(path) {
@@ -36,7 +33,7 @@ export async function ensureAfcI18n() {
         const maps = {};
         for (const ns of ['afc', 'hl']) {
             maps[ns] = {};
-            for (const c of T_LANGS) maps[ns][c] = assetUrl(`Translation/${ns}/${c}.json`);
+            for (const c of SUPPORTED_LANGS) maps[ns][c] = assetUrl(`Translation/${ns}/${c}.json`);
         }
         await Promise.all(['afc', 'hl'].map(ns => eng.ensure(ns, maps[ns], detectLang())));
     } catch (e) { console.warn('🐈‍⬛ [AFC] 翻譯載入失敗，改用內建後備:', e); }
