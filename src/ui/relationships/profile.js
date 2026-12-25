@@ -12,6 +12,8 @@ import { getPrivateSettings, getSharedSettings } from '../../core/settings.js';
 import { t, stageLabel } from '../../i18n/i18n.js';
 import { daysSince, formatStartDate } from '../../util/util.js';
 import { isOnline } from '../../net/online.js';
+import { NEXT_PAGE_SVG } from '../../core/assets.js';
+import { peerLovers } from '../../features/relationships/lover-model.js';
 
 // 每幀繪製時記錄各戀人條目的螢幕矩形，供其他插件（如 FCM）在上面疊按鈕/快速搜尋。
 //  透過 window.Liko.AFC.getProfileLoverRegions() 對外公開（見 core-init.js）。
@@ -20,8 +22,6 @@ let profilePage = 0;
 let pageCharacter = null;
 const PAGE_SIZE = 10;
 const PAGE_BUTTON = { x: 1750, y: 180, w: 80, h: 40 };
-const NEXT_PAGE_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40" viewBox="0 0 80 40"><path d="M4 2 L76 20 L4 38 Z" fill="#E8618C" stroke="#FFB6C1" stroke-width="2" stroke-linejoin="round"/></svg>');
 
 function currentPage(lovers) {
     const character = getCurrentViewingCharacter()?.MemberNumber ?? null;
@@ -56,7 +56,7 @@ function getViewingCharacterAFCLovers() {
     if (character.MemberNumber === Player?.MemberNumber) return getSharedSettings()?.lovers ?? [];
     const data = character.OnlineSharedSettings?.AFC;
     if (data?.memberNumber != null && data.memberNumber !== character.MemberNumber) return [];
-    return Array.isArray(data?.lovers) ? data.lovers : [];
+    return peerLovers(character);
 }
 
 // ════════════════════════════════════════
@@ -204,7 +204,7 @@ export function drawProfileButton() {
 
 // 格式化戀人名稱行（無 #、無 stage）
 function formatLoverNameLine(l) {
-    return `♥ ${l.name} (${l.memberNumber})`;
+    return `♥ ${l.name ?? `#${l.memberNumber}`} (${l.memberNumber})`;
 }
 
 // 格式化時間行（stage 在此顯示，使用本地化標籤）
@@ -213,7 +213,7 @@ function formatLoverNameLine(l) {
 function formatLoverDateLine(l, priv) {
     const tag = `[${stageLabel(l.stage)}]`;
     const stageStart = l.stageDate ?? l.startDate;
-    if (priv?.displayMode === "date") {
+    if (priv?.displayMode === "date" && l.startDate != null) {
         // 日期模式：顯示整段關係起始日
         return `${tag} ${formatStartDate(l.startDate)}`;
     }

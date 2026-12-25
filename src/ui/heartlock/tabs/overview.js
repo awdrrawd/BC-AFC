@@ -1,8 +1,18 @@
 import { HL_PANEL_ID, CC } from '../../../features/heartlock/config.js';
 import { th as T } from '../../../i18n/i18n.js';
-import { hlEl, hlRow, timerRemainStr, timerDateShortStr, lockedAtStr } from '../helpers.js';
+import { hlEl, hlRow, timerRemainStr, timerDateShortStr, lockedAtStr, vibeLabels, orgasmLabels } from '../helpers.js';
 import { getSetting } from '../../../features/heartlock/storage.js';
 import { renderNoteWithImages } from '../note.js';
+
+function appendLockRows(info, cfg) {
+    const remain = timerRemainStr(cfg);
+    [[T('unlockOwner'), cfg.ownerName ?? '?', CC.acc], [T('memberNum'), String(cfg.owner ?? '?'), CC.text],
+     [T('lockedLabel'), lockedAtStr(cfg), CC.sub], [T('remain'), remain || T('noTimer'), remain ? CC.gold : CC.dim],
+     [T('until'), timerDateShortStr(cfg) || '—', remain ? CC.sub : CC.dim],
+     [T('vibeLabel'), vibeLabels()[cfg.vibe ?? 'off'], CC.text],
+     [T('controlLabel'), orgasmLabels()[cfg.orgasmMode ?? 'normal'], CC.text],
+    ].forEach(([l, v, vc]) => info.appendChild(hlRow(l, v, vc)));
+}
 
 export function hlTabOverview(el, ch, gn, cfg) {
     const panelW = document.getElementById(HL_PANEL_ID)?.offsetWidth ?? 400;
@@ -19,13 +29,7 @@ export function hlTabOverview(el, ch, gn, cfg) {
         }
         const info = hlEl('div', 'display:flex;flex-direction:column;gap:.1em;');
         if (cfg) {
-            const remain = timerRemainStr(cfg);
-            [[T('unlockOwner'),cfg.ownerName??'?',CC.acc],[T('memberNum'),String(cfg.owner??'?'),CC.text],
-             [T('lockedLabel'),lockedAtStr(cfg),CC.sub],[T('remain'),remain||T('noTimer'),remain?CC.gold:CC.dim],
-             [T('until'),timerDateShortStr(cfg)||'—',remain?CC.sub:CC.dim],
-             [T('vibeLabel'),({off:T('vibeOff'),low:T('vibeLow'),mid:T('vibeMid'),high:T('vibeHigh')})[cfg.vibe??'off'],CC.text],
-             [T('controlLabel'),({normal:T('modeNormal'),edge:T('modeEdge'),deny:T('modeDeny')})[cfg.orgasmMode??'normal'],CC.text],
-            ].forEach(([l,v,vc])=>info.appendChild(hlRow(l,v,vc)));
+            appendLockRows(info, cfg);
         } else {
             info.appendChild(hlEl('div',`color:${CC.dim};text-align:center;`,T('noConfig')));
         }
@@ -44,13 +48,7 @@ export function hlTabOverview(el, ch, gn, cfg) {
         if (!cfg) {
             info.appendChild(hlEl('div',`color:${CC.dim};text-align:center;margin-top:1em;font-size:1.1em;`,T('noConfig')));
         } else {
-            const remain = timerRemainStr(cfg);
-            [[T('unlockOwner'),cfg.ownerName??'?',CC.acc],[T('memberNum'),String(cfg.owner??'?'),CC.text],
-             [T('lockedLabel'),lockedAtStr(cfg),CC.sub],[T('remain'),remain||T('noTimer'),remain?CC.gold:CC.dim],
-             [T('until'),timerDateShortStr(cfg)||'—',remain?CC.sub:CC.dim],
-             [T('vibeLabel'),({off:T('vibeOff'),low:T('vibeLow'),mid:T('vibeMid'),high:T('vibeHigh')})[cfg.vibe??'off'],CC.text],
-             [T('controlLabel'),({normal:T('modeNormal'),edge:T('modeEdge'),deny:T('modeDeny')})[cfg.orgasmMode??'normal'],CC.text],
-            ].forEach(([l,v,vc])=>info.appendChild(hlRow(l,v,vc)));
+            appendLockRows(info, cfg);
         }
         top.appendChild(info);
         el.appendChild(top);

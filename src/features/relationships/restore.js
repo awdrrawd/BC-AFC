@@ -9,6 +9,7 @@ import { t } from '../../i18n/i18n.js';
 import { chatLocalNotice } from '../../util/util.js';
 import { sendBeep } from '../../net/beep.js';
 import { isAFCLover, getLoverEntry, updateLastSeen, upsertLover, canAddLover, targetHasLoverRoom } from './lovers.js';
+import { peerEntryFor } from './lover-model.js';
 import { clearRequest, scheduleOutgoing, showIncoming } from './request-manager.js';
 
 export function proposeRestore(C, quiet = false) {
@@ -16,8 +17,8 @@ export function proposeRestore(C, quiet = false) {
     if (!canAddLover(target)) { if (!quiet) chatLocalNotice(t('loverLimit', MAX_AFC_LOVERS)); return; }
     if (!targetHasLoverRoom(C)) { if (!quiet) chatLocalNotice(t('targetLoverLimit', C.Name, MAX_AFC_LOVERS)); return; }
     const iHaveC = isAFCLover(target);
-    const cHasMe = C.OnlineSharedSettings?.AFC?.lovers
-    ?.some(l => Number(l?.memberNumber) === Number(Player.MemberNumber)) ?? false;
+    const theirEntry = peerEntryFor(C, Player.MemberNumber);
+    const cHasMe = !!theirEntry;
 
     let stage, startDate, stageDate;
     if (iHaveC && !cHasMe) {
@@ -27,9 +28,6 @@ export function proposeRestore(C, quiet = false) {
         stage = myEntry.stage; startDate = myEntry.startDate; stageDate = myEntry.stageDate;
     } else if (!iHaveC && cHasMe) {
         // 情況A：對方有我的記錄，讀取後傳
-        const theirEntry = C.OnlineSharedSettings?.AFC?.lovers
-        ?.find(l => Number(l?.memberNumber) === Number(Player.MemberNumber));
-        if (!theirEntry) return;
         stage = theirEntry.stage; startDate = theirEntry.startDate; stageDate = theirEntry.stageDate;
     } else { return; }
 

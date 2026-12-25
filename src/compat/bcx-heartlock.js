@@ -11,7 +11,6 @@ import { MOD_NAME } from '../features/heartlock/config.js';
 import { log } from '../features/heartlock/util.js';
 
 let _api = null;
-let _apiTried = false;
 
 // 取得 BCX 對外 ModAPI(名稱需對齊我們向 bcModSdk 註冊的 MOD_NAME)。
 // 無 BCX / 尚未載入 → 回傳 null(所有呼叫皆 no-op,不影響無 BCX 使用者)。
@@ -20,8 +19,7 @@ function getBcxApi() {
     // 每次都重試(BCX 可能較晚載入),但失敗時不噴錯。
     try {
         const api = window.bcx?.getModApi?.(MOD_NAME);
-        if (api) { _api = api; }
-        else if (!_apiTried) { _apiTried = true; }
+        if (api) _api = api;
         return _api;
     } catch (error) { reportError('BCX getModApi', error); return null; }
 }

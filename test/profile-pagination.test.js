@@ -4,10 +4,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { URL } from 'node:url';
 import * as config from '../src/core/config.js';
+import { peerLovers } from '../src/features/relationships/lover-model.js';
 
 function runtime(count) {
     const lovers = Array.from({ length: count }, (_, i) => ({ memberNumber: i + 10, name: `L${i}`, stage: 0, startDate: 1 }));
-    const c = vm.createContext({ ...config, Player: { MemberNumber: 1 },
+    const c = vm.createContext({ ...config, peerLovers, Player: { MemberNumber: 1 },
         InformationSheetSelection: { MemberNumber: 1 }, CurrentScreen: 'InformationSheet', profilePanelOpen: true,
         getSharedSettings: () => ({ lovers }), getPrivateSettings: () => ({ showOnlineStatus: false }),
         t: (k, ...a) => `${k}:${a}`, stageLabel: () => 'dating', daysSince: () => 12,

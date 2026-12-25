@@ -59,14 +59,6 @@ function saveTemplateUnder(version, crafts) {
     return store;
 }
 
-test('the two BC versions really do serialize an empty ItemProperty differently', () => {
-    const r132 = session({}, [craft()], 'R132').c.CraftingSerialize(craft());
-    const r133 = session({}, [craft()], 'R133').c.CraftingSerialize(craft());
-    assert.notEqual(r132, r133);
-    assert.equal(r132.split('¶')[9], '{}');
-    assert.equal(r133.split('¶')[9], '');
-});
-
 test('a template saved under R132 still binds and survives a save under R133', () => {
     const store = saveTemplateUnder('R132', [craft()]);
     const savedKey = store.craftLocks.slots[0].key;

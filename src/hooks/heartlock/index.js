@@ -7,6 +7,7 @@ import { installHeartLockPropertyHooks, restoreHeartLockMarkers } from '../../co
 
 import { HEARTLOCK_NAME, HSLOCK_NAME, HL_PANEL_ID } from '../../features/heartlock/config.js';
 import { state } from '../../features/heartlock/state.js';
+import { clone } from '../../features/heartlock/util.js';
 import { th as T } from '../../i18n/i18n.js';
 import { ensureStorage, getPadlockConfig, getSetting } from '../../features/heartlock/storage.js';
 import { convertToHeartLock, reapplyFromAppearance, reconcileProtection, cleanHeartLockProperty } from '../../features/heartlock/lock.js';
@@ -223,7 +224,7 @@ export function installHeartLockHooks(registry) {
             if (item?.Property?.Name !== HEARTLOCK_NAME) return;
             const gn = item.Asset?.Group?.Name, cfg = getPadlockConfig(C, gn);
             if (!cfg) return;
-            snapshots.push({ gn, prop: JSON.parse(JSON.stringify(item.Property)) });
+            snapshots.push({ gn, prop: clone(item.Property) });
         });
         const result = next(args);
         snapshots.forEach(({ gn, prop }) => {

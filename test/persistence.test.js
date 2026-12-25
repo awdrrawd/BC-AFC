@@ -1,4 +1,5 @@
 import { getLockDraft } from '../src/features/heartlock/crafting/draft-config.js';
+import { peerLovers } from '../src/features/relationships/lover-model.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -117,7 +118,7 @@ test('profile follows BC selection and never falls back to the player', () => {
         .replace(/export /g, '');
     const Player = { MemberNumber: 1 };
     const target = { MemberNumber: 2, OnlineSharedSettings: { AFC: { lovers: [{ memberNumber: 3 }] } } };
-    const c = vm.createContext({ Player, InformationSheetCharacter: Player, InformationSheetSelection: target, getSharedSettings: () => ({ lovers: [{ memberNumber: 99 }] }) });
+    const c = vm.createContext({ peerLovers, Player, InformationSheetCharacter: Player, InformationSheetSelection: target, getSharedSettings: () => ({ lovers: [{ memberNumber: 99 }] }) });
     vm.runInContext(source, c);
     assert.equal(c.getCurrentViewingCharacter(), target);
     assert.equal(c.getViewingCharacterAFCLovers()[0].memberNumber, 3);
@@ -278,7 +279,8 @@ function factory({ failClear = false, failShared = false } = {}) {
         clearAllLocks: () => { if (failClear) throw new Error('clear failed'); calls.push(['clearLocks']); },
         t: (key, ...args) => [key, ...args].join(':'),
         toast: msg => toasts.push(msg), chatLocalNotice: msg => notices.push(msg),
-        ServerPlayerExtensionSettingsSync: key => calls.push(['sync', key]),
+        // BC 原函式遇到 undefined 會拋錯
+        ServerPlayerExtensionSettingsSync: key => { assert.notEqual(Player.ExtensionSettings[key], undefined); calls.push(['sync', key]); },
         ServerAccountUpdate: { QueueData: () => { if (failShared) throw new Error('queue failed'); calls.push(['queue']); } },
     });
     return { c, calls, toasts, notices, Player };
@@ -291,6 +293,8 @@ test('factoryReset runs every step, rebuilds shared data and reports success', (
     assert.ok(r.calls.some(call => call[0] === 'clearLocks'));
     assert.ok(r.calls.some(call => call[0] === 'init'), 'AFC_Data is recreated (getSharedSettings alone never creates it)');
     assert.deepEqual(r.Player.ExtensionSettings.AFC_Data, { lovers: [] });
+    assert.equal(r.Player.ExtensionSettings.AFC_LoverBackup, null, 'backup is cleared on the server');
+    assert.notEqual(r.Player.ExtensionSettings.AFC, 'old', 'private settings are reset');
     assert.deepEqual(r.toasts, ['factoryDone']);
 });
 

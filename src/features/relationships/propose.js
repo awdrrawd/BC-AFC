@@ -5,7 +5,6 @@
 
 import { STAGE, BEEP, PROPOSE_COOLDOWN_MS, PROPOSE_EXPIRE_MS, STAGE_PROMOTE_DAYS, MAX_AFC_LOVERS } from '../../core/config.js';
 import { _lastProposalSent, pendingOutgoing, pendingIncoming } from '../../core/state.js';
-import { getPrivateSettings, savePrivateSettings } from '../../core/settings.js';
 import { chatLocalNotice, daysSince } from '../../util/util.js';
 import { t } from '../../i18n/i18n.js';
 import { sendBeep } from '../../net/beep.js';
@@ -15,6 +14,7 @@ import {
 import { initiateBreakup, broadcastEvent } from './breakup.js';
 import { proposeStageUpgrade } from './stage.js';
 import { proposeRestore } from './restore.js';
+import { peerEntryFor } from './lover-model.js';
 import { clearRequest, scheduleOutgoing, showIncoming } from './request-manager.js';
 
 // ── Window prerequisite 函式 ──
@@ -56,8 +56,7 @@ window.ChatRoomAFCCanRestore = function () {
     if (isNativeLover(C.MemberNumber)) return false;
     if (!targetHasAFC(C)) return false;
     const iHaveC = isAFCLover(C.MemberNumber);
-    const cHasMe = C.OnlineSharedSettings?.AFC?.lovers
-    ?.some(l => Number(l?.memberNumber) === Number(Player.MemberNumber)) ?? false;
+    const cHasMe = !!peerEntryFor(C, Player.MemberNumber);
     // 情況A：對方有我但我沒有對方 | 情況B：我有對方但對方沒有我
     return (iHaveC && !cHasMe) || (!iHaveC && cHasMe);
 };
@@ -84,7 +83,6 @@ export function proposeToCharacter(C) {
     if (isAFCLover(target))    { chatLocalNotice(t('alreadyAFC', C.Name)); return; }
     if (isNativeLover(target)){ chatLocalNotice(t('alreadyBC', C.Name)); return; }
 
-    const priv = getPrivateSettings();
     const last = _lastProposalSent[target] ?? 0;
     if (Date.now() - last < PROPOSE_COOLDOWN_MS) {
         const sec = Math.ceil((PROPOSE_COOLDOWN_MS - (Date.now() - last)) / 1000);
@@ -93,10 +91,7 @@ export function proposeToCharacter(C) {
 
     sendBeep(target, BEEP.PROPOSE, { SenderName: Player.Name });
 
-    if (priv) {
-        _lastProposalSent[target] = Date.now();
-        savePrivateSettings(priv);
-    }
+    _lastProposalSent[target] = Date.now();
 
     scheduleOutgoing(pendingOutgoing, target, PROPOSE_EXPIRE_MS, () => {
         if (!isAFCLover(target)) chatLocalNotice(t('proposeExpired', C.Name));

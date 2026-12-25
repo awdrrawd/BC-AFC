@@ -6,11 +6,11 @@
 
 import { MOD_NAME, MOD_VERSION } from './config.js';
 import {
-    modApi, setModApi, isInitialized, setInitialized, setLastKnownLoverCount,
+    modApi, setModApi, isInitialized, setInitialized,
     setProfilePanelOpen, pendingOutgoing, pendingIncoming,
     pendingStageProp, pendingStageInc, pendingRestoreOut, pendingRestoreInc, _pendingAcks,
     loversPrivateRoom, onlineFriendsCache, _recentBeepKeys, _lastProposalSent,
-    setCurrentPrivateRoomName, setLastOnlineFetch,
+    setLastOnlineFetch,
 } from './state.js';
 import { loadToastSystem, toast } from '../util/toast.js';
 import { debugLog } from '../util/debug.js';
@@ -33,6 +33,7 @@ import { installRoomSync } from '../hooks/room-sync.js';
 import { unregisterAllSocketListeners } from './socket.js';
 import { _clearAck } from '../net/beep.js';
 import { initHeartLock, cleanupHeartLock } from '../features/heartlock/init.js';
+import { canUseHeartLock } from '../features/heartlock/permissions.js';
 import { clearRequestStore } from '../features/relationships/request-manager.js';
 import { r132InstallCraftDataHooks, r132RepairPlayerCrafts } from '../compat/r132-craft.js';
 
@@ -43,12 +44,9 @@ export async function initialize() {
     debugLog(`🐈‍⬛ [AFC] ✅ v${MOD_VERSION} loaded`);
 
     // ── 階段一：載入期（不需要 BC 遊戲狀態）──────────────────
-    // 1. 等待並立即註冊 bcModSdk（無超時）
-    await waitFor(() =>
-                  typeof bcModSdk !== 'undefined' && !!bcModSdk?.registerMod ||
-                  typeof window.bcModSdk !== 'undefined' && !!window.bcModSdk?.registerMod
-                 );
-    const sdk = window.bcModSdk ?? bcModSdk;
+    // 1. 使用 BC 本體載入的 Mod SDK（R128 起的 ./Scripts/lib/bcmodsdk.min.js），就緒後立即註冊
+    await waitFor(() => !!window.bcModSdk?.registerMod);
+    const sdk = window.bcModSdk;
     if (sdk.getModsInfo?.().some(mod => mod.name === MOD_NAME)) {
         console.warn('🐈‍⬛ [AFC] Already registered with Mod SDK, aborting duplicate init.');
         return;
@@ -127,9 +125,6 @@ function completeInit() {
 
         // 確保鎖的權限已同步到 OnlineSharedSettings
         if (priv) syncLockPermsToShared(priv);
-        // 初始化後設定已知戀人數量基準，並強制存備份
-        const shared = getSharedSettings();
-        setLastKnownLoverCount(shared?.lovers?.length ?? 0);
         setupHooks(hookRegistry);
         setupCommands(hookRegistry).catch(error => console.error('🐈‍⬛ [AFC] 指令註冊失敗:', error));
 
@@ -157,13 +152,7 @@ function completeInit() {
              *  供 FCM 等外掛顯示/加入戀人的私人房（房名經 AccountBeep 由戀人分享，僅 BC 好友間可得）。*/
             getLoverRoom,
             /** 穿戴者是否允許我使用心鎖 */
-            canUseHeartLock:  (ch)  => {
-                const lovers = ch?.OnlineSharedSettings?.AFC?.lovers ?? [];
-                const perms  = ch?.OnlineSharedSettings?.AFC?.lockPerms;
-                if (!perms?.enableAFCLock) return false;
-                return lovers.some(l => Number(l?.memberNumber) === Number(Player.MemberNumber))
-                || (Player.Lovership?.some(l => Number(l?.MemberNumber) === Number(ch?.MemberNumber)) ?? false);
-            },
+            canUseHeartLock,
             /** 取得戀人清單（唯讀複本，順序＝面板顯示順序）*/
             getLovers:        () => structuredClone(getSharedSettings()?.lovers ?? []),
             /** 我是否允許主人使用心鎖 */
@@ -212,8 +201,6 @@ function cleanupSession() {
     onlineFriendsCache.clear();
     for (const key of Object.keys(loversPrivateRoom)) delete loversPrivateRoom[key];
     for (const key of Object.keys(_lastProposalSent)) delete _lastProposalSent[key];
-    setCurrentPrivateRoomName('');
     setProfilePanelOpen(false);
     setLastOnlineFetch(0);
-    setLastKnownLoverCount(-1);
 }

@@ -13,7 +13,7 @@ const bcGlobals = [
   'DrawImage', 'DrawImageResize', 'DrawImageEx', 'DrawRect', 'DrawEmptyRect', 'DrawCircle',
   'DrawBackNextButton', 'MouseIn', 'MouseX', 'MouseY',
   'PreferenceRegisterExtensionSetting', 'PreferenceExit', 'PreferenceScreen',
-  'CommandCombine', 'CommandExecute', 'LZString', 'bcModSdk',
+  'CommandCombine', 'CommandExecute', 'LZString',
   'InformationSheetRun', 'InformationSheetClick', 'InformationSheetExit',
   'InformationSheetCharacter', 'InformationSheetSelection', 'InformationSheetSecondScreen',
   'ElementCreateInput', 'ElementValue', 'ElementRemove', 'ElementPosition',

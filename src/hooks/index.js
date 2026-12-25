@@ -8,7 +8,6 @@ import {
     loversPrivateRoom,
     setProfilePanelOpen, setProfilePageFresh, profilePageFresh,
     setLastOnlineFetch,
-    setCurrentPrivateRoomName,
 } from '../core/state.js';
 import { registerSocketListener } from '../core/socket.js';
 import {
@@ -98,7 +97,6 @@ export function setupHooks(registry) {
         setTimeout(() => {
             ensureHeartLockStorage();
             if (ChatRoomData) {
-                setCurrentPrivateRoomName(ChatRoomData.Name);
                 broadcastRoomNameToLovers();
             }
         }, 600);
@@ -153,7 +151,6 @@ export function setupHooks(registry) {
     // ── 離開私人房：通知戀人移除已分享的房名 ─────────────────────
     hook("ChatRoomLeave", 5, (args, next) => {
         try { if (ChatRoomData) clearSharedRoomName(); } catch (error) { reportError('clearSharedRoomName', error); }
-        setCurrentPrivateRoomName("");
         return next(args);
     });
 

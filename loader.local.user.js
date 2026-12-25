@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         本地測試 - AFC
 // @namespace    https://github.com/awdrrawd/BC-AFC
-// @version      0.1
+// @version      0.2
 // @description  AFC 本地開發載入器
 // @author       莉柯莉絲(Likolisu)
 // @supportURL   https://github.com/awdrrawd/BC-AFC
@@ -9,7 +9,6 @@
 // @icon         https://raw.githubusercontent.com/awdrrawd/liko-tool-Image-storage/refs/heads/main/Images/LOGO_2.png
 // @grant        none
 // @run-at       document-end
-// @require      https://awdrrawd.github.io/liko-Plugin-Repository/Plugins/expand/bcmodsdk.js
 // ==/UserScript==
 
 window.Liko = window.Liko ?? {};

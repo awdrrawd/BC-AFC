@@ -6,7 +6,7 @@
     "rest": "src/*.js,src/core/*.js",
     "branches": [
       ["Bootstrap","入口與重複載入守衛","src/main.js,src/app.js"],
-      ["Config","常數、上限與版本","src/core/config.js,src/core/icon.js"],
+      ["Config","常數、上限與版本","src/core/config.js,src/core/assets.js"],
       ["Init","兩階段初始化","src/core/core-init.js"],
       ["Commands","聊天指令 /afc-*","src/core/commands.js,src/util/debug.js"],
       ["Docs","模組邊界與流程","docs/architecture.md"]
@@ -163,7 +163,7 @@
       ["Engine","共用引擎","src/i18n/engine.js"],
       ["L10N","聊天在地化","src/i18n/l10n.js"],
       ["Fallback","打包 EN／TW 字庫的離線後備","src/i18n/fallback.js"],
-      ["Dictionary","七語系字庫來源","Translation/afc/EN.json,Translation/hl/EN.json"],
+      ["Dictionary","七語系字庫來源","Translation/index.html,Translation/afc/EN.json,Translation/hl/EN.json"],
       ["Utils","文字與提示工具","src/util/*.js"],
       ["Tests","翻譯鍵一致","test/translations.test.js"],
       ["Docs","引擎與字庫維護","docs/Localization-Engine.md"]
@@ -175,11 +175,11 @@
     "desc": "CI 依序執行 lint、測試、孤兒模組檢查、建置與資源檢查，通過後才部署 Pages；BC 函式存在性每週檢查，本機可啟用 pre-commit。",
     "rest": "scripts/*.mjs,.github/workflows/*.yml,test/*.test.js",
     "branches": [
-      ["Docs map","架構圖產生","scripts/build-architecture.mjs,test/architecture.test.js"],
+      ["Docs map","架構圖產生","scripts/build-architecture.mjs"],
       ["i18n sync","共用引擎同步","scripts/sync-i18n.mjs,.github/workflows/sync-i18n.yml"],
       ["Orphans","找出沒有被 import 的模組","scripts/check-orphans.mjs"],
       ["Assets","翻譯鍵與建置資源","scripts/check-assets.mjs,scripts/copy-assets.mjs"],
-      ["BC","被掛鉤函式存在性","scripts/check-bc-compat.mjs,scripts/bc-compat-issue.mjs,test/bc-signatures.test.js"],
+      ["BC","被掛鉤函式存在性","scripts/check-bc-compat.mjs,scripts/bc-compat-issue.mjs"],
       ["CI","驗證與部署",".github/workflows/deploy.yml"],
       ["Weekly","BC 相容與 CodeQL",".github/workflows/bc-compat.yml,.github/workflows/codeql.yml"],
       ["Tests","自動化","test/automation.test.js,test/hook-lifecycle.test.js,test/html-sink.test.js,test/report-error.test.js"],

@@ -6,7 +6,8 @@ import { isMemberAllowedByMe } from './permissions.js';
 //  Asset 建立、上鎖轉換、外觀復原、防作弊 integrity、移除 / 清除
 // ════════════════════════════════════════
 
-import { HEARTLOCK_NAME, HSLOCK_NAME } from './config.js';
+import { HEARTLOCK_NAME, HSLOCK_NAME, HEART_LOCK_PICK_SEED } from './config.js';
+import { isHeartLock } from './outfit-api.js';
 import { restoreHeartLockMarkers } from '../../compat/r132-heartlock.js';
 import { restoreSnapshotCraft } from './craft.js';
 import { snapshotItem, restoreSnapshotProperty, restoreSnapshotLock, upgradeSnapshotLock } from './snapshot.js';
@@ -29,6 +30,17 @@ function resetEmptyProperty(item) {
     if (keys.length === 1 && keys[0] === 'Effect' && !item.Property.Effect?.length) item.Property = {};
 }
 
+function refreshPlayerAppearance() {
+    try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); }
+}
+
+/** 身上這件道具是否仍是 cfg 所記錄、完好上鎖的心鎖。 */
+function isLockIntact(item, cfg) {
+    return !!item && item.Property?.LockedBy === HSLOCK_NAME && item.Property.Name === HEARTLOCK_NAME
+        && (!cfg.assetName || item.Asset?.Name === cfg.assetName)
+        && (!cfg.lockId || item.Property.HeartLockId === cfg.lockId);
+}
+
 // ── 解鎖輔助（直接操作 Property，繞過 InventoryUnlock hook 干擾）──
 /** 解除自己身上指定部位的心鎖。回傳是否確實解了一個心鎖。 */
 function _unlockSelfItem(gn, removeRestraint = false) {
@@ -45,7 +57,8 @@ function _unlockSelfItem(gn, removeRestraint = false) {
             unlocked = true;
         }
     }
-    if (item && removeRestraint) {
+    // 只移除確實帶心鎖的道具；部位上換成別的東西時不可連帶拆掉。
+    if (unlocked && removeRestraint) {
         try { state.operations.timerUnlocking = true; InventoryRemove?.(Player, gn, false); }
         finally { state.operations.timerUnlocking = false; }
     }
@@ -64,7 +77,7 @@ export function removeLock(groupName, { removeRestraint = false } = {}) {
         _unlockSelfItem(groupName, removeRestraint);
         if (item?.Property?.LockedBy) return false;
         deleteConfig(groupName, cfg?.lockId);
-        try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); }
+        refreshPlayerAppearance();
     } finally { state.operations.unlocking = false; }
     return true;
 }
@@ -83,7 +96,7 @@ export function clearAllLocks({ removeRestraints = false } = {}) {
             const unlocked = _unlockSelfItem(gn, removeRestraints);
             if (!item?.Property?.LockedBy) { deleteConfig(gn); if (unlocked) count++; }
         }
-        try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); }
+        refreshPlayerAppearance();
     } finally { state.operations.unlocking = false; }
     log(`clearAllLocks: cleared ${count} lock(s)`);
     return count;
@@ -117,7 +130,7 @@ export function createHeartLockAsset() {
 export function convertToHeartLock(character, item, groupName, settings = {}) {
     if (!item?.Property || item.Property.LockedBy !== HSLOCK_NAME || !groupName) return false;
     item.Property.Name = HEARTLOCK_NAME;
-    item.Property.LockPickSeed = '8,3,5,10,4,2,6,7,1,9,0,11';
+    item.Property.LockPickSeed = HEART_LOCK_PICK_SEED;
     if (character?.Ownership?.MemberNumber != null && item.Property.LockMemberNumber == null)
         item.Property.LockMemberNumber = character.Ownership.MemberNumber;
     const lockId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -151,8 +164,7 @@ export function reapplyFromAppearance() {
         if (!item?.Property) return;
         if (item.Property.LockedBy !== HSLOCK_NAME) return;
         // 只處理確實由心鎖系統加的鎖（有 HeartLockId 或 Name=HEARTLOCK_NAME）
-        const isHeartLock = item.Property.Name === HEARTLOCK_NAME || !!item.Property.HeartLockId;
-        if (!isHeartLock) return;
+        if (!isHeartLock(item)) return;
         const gn = item.Asset?.Group?.Name;
         if (!gn || isRemovedLock(gn, item.Property.HeartLockId)) return;
         const existing = padlocks[gn];
@@ -195,8 +207,7 @@ export function backfillSnapshots() {
         if (!cfg) continue;
         const item = InventoryGet?.(Player, gn);
         if (!item?.Property) continue;
-        const isHL = item.Property.Name === HEARTLOCK_NAME || !!item.Property.HeartLockId;
-        if (!isHL) continue;
+        if (!isHeartLock(item)) continue;
         if ((cfg.assetName && cfg.assetName !== item.Asset?.Name)
             || (cfg.lockId && cfg.lockId !== item.Property.HeartLockId)
             || Number(cfg.owner) !== Number(item.Property.LockMemberNumber)) continue;
@@ -315,7 +326,7 @@ export function restoreLockFromConfig(gn, cfg, updateUI = true) {
     item.Property.LockMemberNumber = Number(cfg.owner);
     if (typeof cfg.ownerName === 'string') item.Property.LockMemberName = cfg.ownerName;
     item.Property.Name = HEARTLOCK_NAME;
-    item.Property.LockPickSeed = '8,3,5,10,4,2,6,7,1,9,0,11';
+    item.Property.LockPickSeed = HEART_LOCK_PICK_SEED;
     item.Property.ExclusiveUnlock = true;
     if (cfg.lockId) item.Property.HeartLockId = cfg.lockId;
     try { ValidationSanitizeProperties?.(Player, item); ValidationSanitizeLock?.(Player, item); } catch (error) { reportError('lock: sanitize restored item', error); }
@@ -324,7 +335,7 @@ export function restoreLockFromConfig(gn, cfg, updateUI = true) {
     // 該部位同時有 BCX 屬性詛咒時 → 重新蓋章其基準，避免 BCX 判為改動而洗版
     try { rebaselineCurseIfNeeded(gn); } catch (error) { reportError('lock: BCX rebaseline', error); }
     if (updateUI) {
-        try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); }
+        refreshPlayerAppearance();
     }
     return 'ok';
 }
@@ -350,10 +361,7 @@ export function checkLockIntegrity() {
     const padlocks = Player.HeartLock?.padlocks ?? {};
     const hasConflict = Object.entries(padlocks).some(([gn, cfg]) => {
         if (cfg.awaitingSnapshot || isRestoreSuspended(gn)) return false;
-        const item = InventoryGet?.(Player, gn);
-        return !item || (cfg.assetName && item.Asset?.Name !== cfg.assetName)
-            || item.Property?.LockedBy !== HSLOCK_NAME || item.Property?.Name !== HEARTLOCK_NAME
-            || (cfg.lockId && item.Property?.HeartLockId !== cfg.lockId);
+        return !isLockIntact(InventoryGet?.(Player, gn), cfg);
     });
     if (hasConflict && !recordProtectionConflict()) return;
     for (const gn of Object.keys(padlocks)) {
@@ -365,18 +373,14 @@ export function checkLockIntegrity() {
             continue;
         }
         // asset 被替換也算違規（交由 restoreLockFromConfig 移除入侵物品並重穿原物品）
-        const badAsset    = cfg.assetName && item.Asset?.Name !== cfg.assetName;
-        const badLockedBy = item.Property?.LockedBy !== HSLOCK_NAME;
-        const badName     = item.Property?.Name     !== HEARTLOCK_NAME;
-        const badLockId   = cfg.lockId && item.Property?.HeartLockId !== cfg.lockId;
-        if (badAsset || badLockedBy || badName || badLockId) {
+        if (!isLockIntact(item, cfg)) {
             if (!isRestoreSuspended(gn)) restoreLockFromConfig(gn, cfg);
         }
         else if (cfg.lockId && Number(cfg.owner) === Number(item.Property?.LockMemberNumber)
             && restoreSnapshotCraft(item, cfg._fullSnapshot)) {
             // Repair metadata lost by an earlier restore without re-locking the item.
             try { rebaselineCurseIfNeeded(gn); } catch (error) { reportError('lock: BCX rebaseline', error); }
-            try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); }
+            refreshPlayerAppearance();
         }
     }
     cleanupFakeLocks();
@@ -392,8 +396,7 @@ export function cleanupFakeLocks() {
     let changed = false;
     (Player.Appearance ?? []).forEach(item => {
         if (!item?.Property) return;
-        const looksHeart = item.Property.Name === HEARTLOCK_NAME || !!item.Property.HeartLockId;
-        if (!looksHeart) return;
+        if (!isHeartLock(item)) return;
         // 真的鎖著 → 非假鎖，交由 config 端（checkLockIntegrity/sync）處理
         if (item.Property.LockedBy === HSLOCK_NAME) return;
         const gn = item.Asset?.Group?.Name;
@@ -411,7 +414,7 @@ export function cleanupFakeLocks() {
             log('cleanupFakeLocks: stripped fake heart lock on', gn);
         }
     });
-    if (changed) { try { CharacterRefresh?.(Player, false); ChatRoomCharacterUpdate?.(Player); } catch (error) { reportError('lock: refresh appearance', error); } }
+    if (changed) { refreshPlayerAppearance(); }
 }
 
 // Full-character and individual-item events share one sliding conflict window.
@@ -421,10 +424,7 @@ export function reconcileProtection(sourceMember, group) {
     for (const [gn, cfg] of Object.entries(Player.HeartLock.padlocks ?? {})) {
         if ((group && gn !== group) || cfg.awaitingSnapshot || isRestoreSuspended(gn)) continue;
         const item = InventoryGet?.(Player, gn);
-        const intact = item?.Property?.LockedBy === HSLOCK_NAME && item.Property.Name === HEARTLOCK_NAME
-            && (!cfg.assetName || item.Asset.Name === cfg.assetName)
-            && (!cfg.lockId || item.Property.HeartLockId === cfg.lockId);
-        if (intact) {
+        if (isLockIntact(item, cfg)) {
             if (sourceMember != null && (Number(sourceMember) === Number(cfg.owner) || isMemberAllowedByMe(sourceMember))) {
                 cfg._fullSnapshot = snapshotItem(item, gn);
                 saveAndSync();

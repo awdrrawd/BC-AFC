@@ -19,7 +19,7 @@ function runtime() {
         reportError(scope, error) { c.errors.push([scope, error]); }, errors: [],
         getLockDraft() {}, repairHeartLockDuplicates() {},
         Date, GRAB_WINDOW_MS: 14000, GRAB_COOLDOWN_MS: 120000, MAX_TEXT: 500,
-        HEARTLOCK_NAME: 'HeartLock', HSLOCK_NAME: 'HighSecurityPadlock', EXT_KEY: 'AFC_HeartLock',
+        HEARTLOCK_NAME: 'HeartLock', HSLOCK_NAME: 'HighSecurityPadlock', HEART_LOCK_PICK_SEED: '8,3,5,10,4,2,6,7,1,9,0,11', EXT_KEY: 'AFC_HeartLock',
         DEFAULT_STORAGE: { padlocks: {} }, clone: value => JSON.parse(JSON.stringify(value)),
         state: { operations: {}, panel: {} }, _pendingRestore: new Set(), _restoreFailures: new Map(), MAX_RESTORE_ATTEMPTS: 3,
         isRestoreSuspended: () => false, th: key => key, chatLocalNotice() {},
@@ -42,7 +42,7 @@ function runtime() {
     c.Player = { MemberNumber: 1, Name: 'Wearer', IsPlayer: () => true, Appearance: [], ExtensionSettings: {}, OnlineSharedSettings: {} };
     c.window = c; c.ChatRoomCharacter = [c.Player];
     c.ServerSend = (...args) => sent.push(args);
-    for (const file of ['protection', 'validate', 'storage', 'snapshot', 'lock', 'net', 'timer', 'vibe']) {
+    for (const file of ['outfit-api', 'protection', 'validate', 'storage', 'snapshot', 'lock', 'net', 'timer', 'vibe']) {
         vm.runInContext(fs.readFileSync(new URL(file === 'net' ? '../src/net/heartlock.js' : `../src/features/heartlock/${file}.js`, import.meta.url), 'utf8')
             .replace(/^import [\s\S]*?;\r?\n/gm, '').replace(/export /g, ''), c);
     }
@@ -97,4 +97,13 @@ test('other leftover Property keys are kept when unlocking', () => {
     item.Property.TypeRecord = { a: 2 };
     assert.equal(c.removeLock('ItemArms'), true);
     assert.deepEqual({ ...item.Property.TypeRecord }, { a: 2 });
+});
+
+test('removeRestraint never strips an unrelated item that took over the slot', () => {
+    const { c } = runtime();
+    c.Player.Appearance[0] = nativeItem({ Asset: { Name: 'Other', Group: { Name: 'ItemArms' } }, Color: [], Difficulty: 0, Property: {} });
+    let removed = false;
+    c.InventoryRemove = () => { removed = true; };
+    c.removeLock('ItemArms', { removeRestraint: true });
+    assert.equal(removed, false);
 });

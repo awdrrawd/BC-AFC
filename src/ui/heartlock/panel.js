@@ -50,10 +50,6 @@ export function openHLPanel(ch, gn) {
     dpInit(getPadlockConfig(ch, gn));
     if (ch && !draft && !ch.IsPlayer()) emitHeartLockEvent('request-remote-data', { character: ch, group: gn });
 
-    const sc = _hlScaleFactor();
-    const c  = document.getElementById('MainCanvas');
-    const r  = c?.getBoundingClientRect() ?? { left:0, top:0, width:window.innerWidth, height:window.innerHeight };
-
     const panel = hlEl('div',
                        `position:fixed;background:${CC.bg};border:2px solid ${CC.border};` +
                        `box-sizing:border-box;display:flex;flex-direction:column;z-index:9999;` +
@@ -93,13 +89,7 @@ export function openHLPanel(ch, gn) {
     panel.appendChild(content);
     document.body.appendChild(panel);
 
-    // 定位：以 BC 虛擬座標換算到實際像素
-    panel.style.left     = (r.left + PX * sc) + 'px';
-    panel.style.top      = (r.top  + PY * sc) + 'px';
-    panel.style.width    = (PW * sc) + 'px';
-    panel.style.height   = (PH * sc) + 'px';
-    panel.style.fontSize = Math.max(13, 26 * sc) + 'px';
-
+    _repositionHLPanel();   // 以 BC 虛擬座標換算到實際像素
     window.addEventListener('resize', _repositionHLPanel);
     hlShowTab(ch, gn, 'overview');
 }

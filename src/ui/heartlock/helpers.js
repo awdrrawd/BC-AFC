@@ -1,4 +1,5 @@
 import { state } from '../../features/heartlock/state.js';
+import { th as T } from '../../i18n/i18n.js';
 
 export function getBCScreenPos(bcX, bcY) {
     const canvas = document.getElementById('MainCanvas') || document.querySelector('canvas');
@@ -7,6 +8,8 @@ export function getBCScreenPos(bcX, bcY) {
     const scaleX = rect.width / 2000, scaleY = rect.height / 1000;
     return { left: rect.left + bcX * scaleX, top: rect.top + bcY * scaleY, scaleX, scaleY };
 }
+
+const pad = n => String(n).padStart(2, '0');
 
 export function timerRemainStr(cfg) {
     if (!cfg?.unlockTime) return null;
@@ -25,14 +28,12 @@ export function timerRemainStr(cfg) {
 export function timerDateOnlyStr(cfg) {
     if (!cfg?.unlockTime) return null;
     const d = new Date(cfg.unlockTime);
-    const pad = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export function timerDateShortStr(cfg) {
     if (!cfg?.unlockTime) return null;
     const d = new Date(cfg.unlockTime);
-    const pad = n => String(n).padStart(2, '0');
     return `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
@@ -48,9 +49,11 @@ export function timerDeltaStr(hours) {
 export function lockedAtStr(cfg) {
     if (!cfg?.lockedAt) return '—';
     const d = new Date(cfg.lockedAt);
-    const pad = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())}`;
 }
+
+export const vibeLabels = () => ({ off: T('vibeOff'), low: T('vibeLow'), mid: T('vibeMid'), high: T('vibeHigh') });
+export const orgasmLabels = () => ({ normal: T('modeNormal'), edge: T('modeEdge'), deny: T('modeDeny') });
 
 export function dpInit(cfg) {
     state.panel._dpInitDate = cfg?.unlockTime ? new Date(cfg.unlockTime) : new Date(Date.now() + 86400000);

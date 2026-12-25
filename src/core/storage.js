@@ -1,6 +1,5 @@
 import { reportError } from '../util/report.js';
 import { BEEP } from './config.js';
-import { setLastKnownLoverCount } from './state.js';
 import { getSharedSettings, initializeSharedSettings, saveSharedSettings, defaultPrivate } from './settings.js';
 import { sendBeep } from '../net/beep.js';
 import { t } from '../i18n/i18n.js';
@@ -32,13 +31,15 @@ export function factoryReset() {
     step('reset-data', () => {
         delete Player.OnlineSharedSettings.AFC;
         delete Player.ExtensionSettings.AFC_Data;
-        delete Player.ExtensionSettings.AFC_LoverBackup;
-        ServerPlayerExtensionSettingsSync('AFC_LoverBackup');
+        // BC 的 ServerPlayerExtensionSettingsSync 遇到 undefined 會拋錯，清除要寫 null。
+        if (Player.ExtensionSettings.AFC_LoverBackup != null) {
+            Player.ExtensionSettings.AFC_LoverBackup = null;
+            ServerPlayerExtensionSettingsSync('AFC_LoverBackup');
+        }
         Player.ExtensionSettings.AFC = JSON.stringify(defaultPrivate());
     });
     // 4) 重建預設並同步
     step('rebuild', () => {
-        setLastKnownLoverCount(0);   // 解除 saveSharedSettings 的「戀人歸零」保護
         // getSharedSettings 是純讀取，不會重建；重建走登入初始化的同一個入口（會同步 AFC_Data）。
         initializeSharedSettings();
         saveSharedSettings();

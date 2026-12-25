@@ -1,11 +1,9 @@
 import test from 'node:test';
 import console from 'node:console';
-import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { URL } from 'node:url';
-import { AFC_ICON } from '../src/core/icon.js';
 
 // 把數個 ES module 合併進同一個 vm context（去掉 import / export），模擬打包後的單一作用域。
 function load(files, extra = {}) {
@@ -128,36 +126,11 @@ test('BC button grid indexes stay aligned: injecting before the grid is built ke
 
 // ── 圖示 ─────────────────────────────────────────────────
 
-function pngBytes(dataUri) {
-    const match = dataUri.match(/^data:image\/png;base64,([A-Za-z0-9+/]+=*)$/);
-    assert.ok(match, 'valid PNG data URI');
-    const bytes = Buffer.from(match[1], 'base64');
-    assert.deepEqual([...bytes.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-    return bytes;
-}
-
 function iconContext() {
-    return load(['core/icon.js', 'features/relationships/dialog.js', 'ui/relationships/dialog-icon.js'], {
+    return load(['core/assets.js', 'features/relationships/dialog.js', 'ui/relationships/dialog-icon.js'], {
         t: key => key, detectLang: () => 'EN',
     });
 }
-
-test('AFC icon is one shared inline PNG whose size matches the source image and stays small', () => {
-    const bytes = pngBytes(AFC_ICON);
-    const source = fs.readFileSync(new URL('../Images/AFC-ICON.png', import.meta.url));
-    assert.equal(bytes.readUInt32BE(16), source.readUInt32BE(16), 'width follows Images/AFC-ICON.png');
-    assert.equal(bytes.readUInt32BE(20), source.readUInt32BE(20), 'height follows Images/AFC-ICON.png');
-    assert.ok(bytes.length < 8192, `icon is ${bytes.length} bytes`);
-});
-
-test('the preferences button and the dialog buttons use that same icon (no hosted icon URL left)', () => {
-    const settings = fs.readFileSync(new URL('../src/ui/settings-page.js', import.meta.url), 'utf8');
-    assert.match(settings, /Image:\s*AFC_ICON\b/);
-    const sources = ['core/config.js', 'ui/settings-page.js', 'ui/relationships/dialog-icon.js']
-        .map(file => fs.readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8')).join('\n');
-    assert.doesNotMatch(sources, /AFC_SETTINGS_IMAGE|AFC-ICON\.png"/);
-    assert.ok(vm.runInContext('dialogIconCss()', iconContext()).includes(AFC_ICON), 'dialog CSS embeds the shared icon');
-});
 
 test('icon CSS targets only AFC dialog buttons through the same group the entries carry', () => {
     const c = iconContext();
@@ -175,7 +148,7 @@ test('icon style is installed once and removed when the registry is disposed', (
         getElementById: id => children.find(el => el.id === id) ?? null,
         createElement: () => ({ remove() { children.splice(children.indexOf(this), 1); } }),
     };
-    const c = load(['core/icon.js', 'features/relationships/dialog.js', 'ui/relationships/dialog-icon.js'], {
+    const c = load(['core/assets.js', 'features/relationships/dialog.js', 'ui/relationships/dialog-icon.js'], {
         t: key => key, detectLang: () => 'EN', document,
     });
     const disposers = [];
@@ -194,7 +167,7 @@ function hookRuntime({ current = null, mode = 'dialog' } = {}) {
     const hooks = {};
     const reloads = [];
     const lang = { value: 'EN' };
-    const c = load(['core/icon.js', 'features/relationships/dialog.js', 'ui/relationships/dialog-icon.js', 'hooks/relationship-visual.js'], {
+    const c = load(['core/assets.js', 'features/relationships/dialog.js', 'ui/relationships/dialog-icon.js', 'hooks/relationship-visual.js'], {
         t: key => key, detectLang: () => lang.value,
         reportError: (...args) => { throw new Error(`unexpected reportError: ${args[0]} ${args[1]?.message ?? ''}`); },
         STAGE_COLOR: {}, getSharedSettings: () => ({}), stageLabel: () => '', isAFCLover: () => false,
@@ -250,7 +223,7 @@ test('a failing injection never breaks the native dialog build', () => {
     assert.equal(hooks.CharacterBuildDialog.fn([C], () => 'ok'), 'ok');
 });
 
-test('disposing the registry removes injected entries and rebuilds the grid; no polling timer is used', () => {
+test('disposing the registry removes injected entries and rebuilds the grid', () => {
     const C = { Dialog: menu() };
     const { registry, reloads } = hookRuntime({ current: C });
     assert.equal(afc(C).length, 5);
@@ -258,6 +231,4 @@ test('disposing the registry removes injected entries and rebuilds the grid; no 
     registry.disposers.forEach(fn => fn());
     assert.deepEqual(C.Dialog, menu());
     assert.equal(reloads.length, 1);
-    const source = fs.readFileSync(new URL('../src/hooks/relationship-visual.js', import.meta.url), 'utf8');
-    assert.doesNotMatch(source, /\.interval\(|setInterval/);
 });

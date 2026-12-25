@@ -32,8 +32,9 @@ export function parseBeep(data) {
     // ── 可靠訊息（帶 _mid）：先回 ACK，再冪等去重 ──────────
     if (data._mid) {
         _sendHidden(from, BEEP.ACK_T, { AckId: data._mid });
-        if (_recentBeepKeys.has(data._mid)) return;   // 重複投遞：只回 ACK，不重做
-        _recentBeepKeys.add(data._mid);
+        const key = `${from}:${data._mid}`;           // 以寄件者區分，避免他人撞掉別人的訊息
+        if (_recentBeepKeys.has(key)) return;         // 重複投遞：只回 ACK，不重做
+        _recentBeepKeys.add(key);
         if (_recentBeepKeys.size > 500) {
             // 防無限增長：清掉最舊的一半
             const arr = [..._recentBeepKeys];

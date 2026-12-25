@@ -13,8 +13,6 @@ export function loadToastSystem() {
         script.onload  = () => resolve();
         script.onerror = () => {
             console.warn("🐈‍⬛ [AFC] ⚠️ Toast 系統載入失敗，將使用 console 替代");
-            // 備用：讓 chatLocalNotice 擔任 toast
-            window.ChatRoomSendLocalStyled = (msg) => console.log("[AFC toast]", msg);
             resolve();
         };
         document.head.appendChild(script);
