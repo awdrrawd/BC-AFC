@@ -17,6 +17,7 @@ export const BEEP = {
     ACCEPT_ACK:       "AFCAcceptAck",
     RESTORE_PROPOSE:  "AFCRestorePropose",   // 資料恢復申請
     RESTORE_ACCEPT:   "AFCRestoreAccept",    // 資料恢復確認
+    RESTORE_DECLINE:  "AFCRestoreDecline",   // 拒絕恢復
     PROPOSE_ENGAGE:   "AFCProposeEngage",
     ACCEPT_ENGAGE:    "AFCAcceptEngage",
     PROPOSE_MARRY:    "AFCProposeMarry",
@@ -29,7 +30,7 @@ export const BEEP = {
 // 需要可靠送達（重送到 ACK 為止 + 接收端冪等）的訊息
 export const RELIABLE_BEEPS = new Set([
     BEEP.PROPOSE, BEEP.ACCEPT,
-    BEEP.RESTORE_PROPOSE, BEEP.RESTORE_ACCEPT,
+    BEEP.RESTORE_PROPOSE, BEEP.RESTORE_ACCEPT, BEEP.RESTORE_DECLINE,
     BEEP.PROPOSE_ENGAGE, BEEP.ACCEPT_ENGAGE,
     BEEP.PROPOSE_MARRY,  BEEP.ACCEPT_MARRY,
     BEEP.BREAKUP,

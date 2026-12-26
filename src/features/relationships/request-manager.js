@@ -10,20 +10,26 @@ export function scheduleOutgoing(store, key, duration, onExpire) {
     };
 }
 
-export function showIncoming({ store, key, uiId, title, subText, expireMessage, onAccept }) {
+export function showIncoming({ store, key, uiId, title, subText, expireMessage, onAccept, onDecline }) {
     if (store[key]) return false;
     const account = Player;
     const memberNumber = Player.MemberNumber;
     const close = () => clearRequest(store, key, uiId);
+    const sameAccount = () => Player === account && Player.MemberNumber === memberNumber;
     const element = createProposalUI({
         uiId,
         title,
         subText,
         onAccept: () => {
-            if (Player !== account || Player.MemberNumber !== memberNumber) { close(); return; }
+            if (!sameAccount()) { close(); return; }
             onAccept(close);
         },
-        onDecline: close,
+        // 只有按下「拒絕」才會走到這裡；逾時與登出只會 close。
+        onDecline: () => {
+            const current = sameAccount();
+            close();
+            if (current) onDecline?.();
+        },
     });
     if (!element) return false;
     const timer = startCountdown(uiId, `${uiId}-sub`, close, expireMessage);

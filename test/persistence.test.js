@@ -24,7 +24,7 @@ test('legacy backup reads are account scoped and never use browser storage', () 
 });
 
 function settings(Player, extra = {}) {
-    const c = run('../src/core/settings.js', { Player, MOD_VERSION: 'test', setLastKnownLoverCount() {},
+    const c = run('../src/core/settings.js', { Player, MOD_VERSION: 'test',
         ServerPlayerExtensionSettingsSync() {}, ServerAccountUpdate: { QueueData() {} }, reportError() {}, ...extra,
     });
     return { c };
@@ -270,7 +270,6 @@ function factory({ failClear = false, failShared = false } = {}) {
     const Player = { MemberNumber: 1, ExtensionSettings: { AFC_Data: { lovers: [{ memberNumber: 2 }] }, AFC_LoverBackup: {}, AFC: 'old' },
         OnlineSharedSettings: { AFC: {} } };
     const c = run('../src/core/storage.js', { Player, BEEP: { BREAKUP: 'breakup' }, reportError() {}, console: { warn() {}, error() {}, log() {} },
-        setLastKnownLoverCount: n => calls.push(['count', n]),
         getSharedSettings: () => Player.ExtensionSettings.AFC_Data ?? null,
         initializeSharedSettings: () => { calls.push(['init']); Player.ExtensionSettings.AFC_Data = { lovers: [] }; return Player.ExtensionSettings.AFC_Data; },
         saveSharedSettings: () => calls.push(['saveShared']),

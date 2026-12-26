@@ -31,6 +31,7 @@ A Bondage Club UserScript that lifts the native lover limit with multiple lovers
 - Exposes `window.Liko.AFC` so other plugins can overlay buttons on entries; see [Public API](docs/Public-API.md).
 
 ### 🔄 Relationship Restore
+If a restore request is declined, the side that still has the record can end the relationship, resend, or keep it. A second decline after resending deletes it. After keeping (or not answering), no more requests are sent automatically.
 When only one side holds the record, either party can request a restore from the dialogue menu; once accepted, the original start date and stage are preserved.
 
 ### 🏠 Lover Room Sharing

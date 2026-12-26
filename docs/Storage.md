@@ -15,16 +15,17 @@
 ## 關係資料的刪除與復原
 
 - 清除關係**只**由明確解除（本人解除、收到對方解除通知）或確認出廠重置執行，不因離線或同步缺漏刪除。出廠重置清除活躍關係與舊線上戀人備份，不刪除瀏覽器資料。
+- 恢復申請被拒絕後，戀人資料會記 `restoreHold`，不再自動送出申請；雙方紀錄一致或解除關係時清除。重新發送後再次被拒絕才刪除。
 - 備份復原只補回缺少的戀人，保留現有關係與日期；空備份不會清空清單。
 - 戀人上限 `MAX_AFC_LOVERS = 20`：發送、接收、按下接受、收到接受回覆、關係復原與資料寫入皆檢查；等待回覆的申請會預留名額；更新既有關係不占新名額。既有已超額的主檔不自動刪人，只阻止新增並分頁顯示。
-- `Liko.AFC.getLovers()` 回傳主資料的深複本。心鎖 `getStorage()` 可手動匯出完整資料；沒有自動本機備份。
+- `Liko.AFC.getLovers()` 回傳主資料的深複本。心鎖 `Liko.AFC.heartLock.getStorage()` 可手動匯出完整資料；沒有自動本機備份。
 
 ## 心鎖復原規則
 
 - 心鎖只有 `ExtensionSettings` 作為復原來源。補回缺失鎖須經穿戴者在 AFC 自訂確認視窗同意。
 - 拒絕後，待復原設定移到私人 `declinedRecovery`，完整性檢查不再重新上鎖；實際仍穿戴的心鎖持續受保護。
 - `recoveryDecisions` 依鎖身分保存選擇，同一把鎖不重複詢問；等待資產載入不會讓已同意的復原再詢問。
-- `heartLock.restoreStorage(data)` 只接受含本人 `memberNumber` 的資料，同樣經確認流程，回傳 `Promise<boolean>`。
+- `Liko.AFC.heartLock.restoreStorage(data)` 只接受含本人 `memberNumber` 的資料，同樣經確認流程，回傳 `Promise<boolean>`。
 
 ## 限制
 

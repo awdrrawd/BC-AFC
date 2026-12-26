@@ -63,6 +63,15 @@ export function removeLover(memberNumber) {
     saveSharedSettings();
 }
 
+// 暫停自動送出恢復申請（對方拒絕過）。紀錄存在戀人資料上，解除關係時一併消失。
+export function setRestoreHold(memberNumber, hold) {
+    const lover = getLoverEntry(memberNumber);
+    if (!lover || !!lover.restoreHold === hold) return;
+    if (hold) lover.restoreHold = true;
+    else delete lover.restoreHold;
+    saveSharedSettings();
+}
+
 // 升格戀人關係階段（單調：只升不降，防「已結婚被降回訂婚」造成雙方不一致）
 export function promoteStage(memberNumber, newStage) {
     const s = getSharedSettings();
