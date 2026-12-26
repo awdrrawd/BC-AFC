@@ -106,7 +106,7 @@ document.addEventListener('afc:profile-panel-rendered', ({ detail }) => {
 
 ## 心形鎖 API
 
-`window.Liko.AFC.heartLock`（原 `window.Liko.HeartLock`，已合併於此）：
+心形鎖的所有 API 都在 `window.Liko.AFC.heartLock` 之下：
 
 | 方法 | 回傳 | 說明 |
 |---|---|---|
