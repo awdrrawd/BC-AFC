@@ -67,9 +67,16 @@ Traditional Chinese, Simplified Chinese, English, German, French, Russian and Uk
 | **FUSAM** (recommended) | Install [FUSAM](https://sidiousious.gitlab.io/bc-addon-loader/) → log in to BC → **ADD-ON** at the top of the settings page → find **Liko-AFC** → pick a branch → **Save** → reload |
 | **Tampermonkey / Violentmonkey** | Install **[loader.user.js](https://awdrrawd.github.io/BC-AFC/loader.user.js)**; it fetches the latest CI build from GitHub Pages |
 | **Browser console** | F12 → Console, paste the code below |
+| **Bookmarklet** | Use the bookmarklet below |
 
 ```javascript
 import(`https://awdrrawd.github.io/BC-AFC/assets/main.js?v=${Date.now()}`);
+```
+
+**Bookmarklet**: Create a bookmark and paste the whole line below into its URL field. Click it once BC is open (click again after a reload).
+
+```javascript
+javascript:(function(){import('https://awdrrawd.github.io/BC-AFC/assets/main.js?v='+Date.now());})();
 ```
 
 Dependency: [bcModSdk](https://github.com/Jomshir98/bondage-club-mod-sdk). Bondage Club loads it itself since R128 (`Scripts/lib/bcmodsdk.min.js`); AFC uses that copy and does not load its own, whichever way you install.

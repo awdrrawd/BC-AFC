@@ -69,9 +69,16 @@ Bondage Club UserScript：突破原生戀人數量限制，提供多名戀人、
 | **FUSAM**（推薦） | 安裝 [FUSAM](https://sidiousious.gitlab.io/bc-addon-loader/) → 登入 BC → 設定頁頂部 **ADD-ON** → 找到 **Liko-AFC** → 選分支 → **Save** → 重新載入 |
 | **Tampermonkey / Violentmonkey** | 安裝 **[loader.user.js](https://awdrrawd.github.io/BC-AFC/loader.user.js)**，載入器自動抓取 CI 發佈於 GitHub Pages 的最新版 |
 | **瀏覽器控制台** | F12 → Console 貼上下方程式碼 |
+| **書籤** | 使用下方的書籤程式碼 |
 
 ```javascript
 import(`https://awdrrawd.github.io/BC-AFC/assets/main.js?v=${Date.now()}`);
+```
+
+**書籤安裝**：新增一個書籤，把下面整行貼到「網址」欄位；進入 BC 後點一下該書籤即可載入（重新整理後需再點一次）。
+
+```javascript
+javascript:(function(){import('https://awdrrawd.github.io/BC-AFC/assets/main.js?v='+Date.now());})();
 ```
 
 相依：[bcModSdk](https://github.com/Jomshir98/bondage-club-mod-sdk)。Bondage Club R128 起本體即載入（`Scripts/lib/bcmodsdk.min.js`），AFC 直接使用，不另外載入副本；所有安裝方式皆適用。
