@@ -11,7 +11,7 @@ import { sanitizeStage, sanitizeTimestamp } from '../features/relationships/love
 import { t } from '../i18n/i18n.js';
 import { chatLocalNotice } from '../util/util.js';
 import { handleIncomingProposal, handleAccepted } from '../features/relationships/propose.js';
-import { handleIncomingRestore, handleRestoreAccepted } from '../features/relationships/restore.js';
+import { handleIncomingRestore, handleRestoreAccepted, handleRestoreDeclined } from '../features/relationships/restore.js';
 import { handleIncomingStageProposal, handleAcceptedStage } from '../features/relationships/stage.js';
 import { isAFCLover, removeLover } from '../features/relationships/lovers.js';
 
@@ -53,10 +53,14 @@ export function parseBeep(data) {
             break;
         case BEEP.RESTORE_PROPOSE:
             handleIncomingRestore(from, senderName, sanitizeStage(data.Stage),
-                                  sanitizeTimestamp(data.StartDate), sanitizeTimestamp(data.StageDate)); break;
+                                  sanitizeTimestamp(data.StartDate), sanitizeTimestamp(data.StageDate),
+                                  data.Final === true); break;
         case BEEP.RESTORE_ACCEPT:
             handleRestoreAccepted(from, receiverName, sanitizeStage(data.Stage),
                                   sanitizeTimestamp(data.StartDate), sanitizeTimestamp(data.StageDate)); break;
+
+        case BEEP.RESTORE_DECLINE:
+            handleRestoreDeclined(from, receiverName); break;
 
         case BEEP.PROPOSE_ENGAGE:
             handleIncomingStageProposal(from, senderName, STAGE.ENGAGED); break;

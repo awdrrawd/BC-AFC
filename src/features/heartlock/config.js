@@ -9,7 +9,6 @@ export const MOD_VER = '2.6.0';
 
 export const HEARTLOCK_NAME   = 'Heart Padlock';
 export const HSLOCK_NAME      = 'HighSecurityPadlock';
-export const MOD_NAME         = 'HeartLockBC';
 export const EXT_KEY          = 'AFC_HeartLock';
 
 export const VIBE_INTERVAL_MS = 5000;

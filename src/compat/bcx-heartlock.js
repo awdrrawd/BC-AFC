@@ -7,7 +7,7 @@
 // ════════════════════════════════════════
 
 import { reportError } from '../util/report.js';
-import { MOD_NAME } from '../features/heartlock/config.js';
+import { MOD_NAME } from '../core/config.js';
 import { log } from '../features/heartlock/util.js';
 
 let _api = null;
